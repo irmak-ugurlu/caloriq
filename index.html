@@ -1252,7 +1252,29 @@
   </main>
 
   <!-- Alt Bilgi (Footer) -->
-  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-8 pt-2">
+  <section id="about" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-8" style="scroll-margin-top:100px">
+    <div class="clay-card p-5 sm:p-8 flex flex-col gap-6" style="border-radius:26px">
+      <div>
+        <h2 class="font-display text-2xl font-black text-ink">👩‍💻 Hakkında</h2>
+        <p class="text-mutedInk mt-2 mb-4">Ben Irmak, arka yüz yazılım geliştirme bölümü 2. sınıf öğrencisiyim. Caloriq'i yapay zeka destekli kodlama dersi için geliştirdim.</p>
+        <a href="https://github.com/irmak-ugurlu" target="_blank" rel="noopener" class="clay-btn clay-btn-violet inline-block px-5 py-3 rounded-2xl">GitHub Hesabım ↗</a>
+      </div>
+      <div>
+        <h2 class="font-display text-xl font-black text-ink mb-3">📽️ Proje Sunumu</h2>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div class="clay-subtile p-4 rounded-2xl"><h3 class="font-display font-black text-ink mb-1">Sorun</h3><p class="text-sm text-mutedInk leading-relaxed">Ne yediğini takip etmek, besinleri tek tek arayınca uzun sürüyor.</p></div><div class="clay-subtile p-4 rounded-2xl"><h3 class="font-display font-black text-ink mb-1">Çözüm</h3><p class="text-sm text-mutedInk leading-relaxed">Öğününü Türkçe ya da İngilizce bir cümleyle yaz; kalori ve makroları 3D kartlarda gör.</p></div><div class="clay-subtile p-4 rounded-2xl"><h3 class="font-display font-black text-ink mb-1">Özellikler</h3><p class="text-sm text-mutedInk leading-relaxed">Türkçe giriş, porsiyon ölçekleme, günlük hedef, haftalık grafik, üyelik, açık/koyu mod ve mobil uyum.</p></div><div class="clay-subtile p-4 rounded-2xl"><h3 class="font-display font-black text-ink mb-1">Nasıl çalışır?</h3><p class="text-sm text-mutedInk leading-relaxed">Site → Cloudflare aracısı → USDA veritabanı. Hesaplar ve günlük kayıtlar Supabase’de tutulur.</p></div><div class="clay-subtile p-4 rounded-2xl"><h3 class="font-display font-black text-ink mb-1">Yapay zeka desteği</h3><p class="text-sm text-mutedInk leading-relaxed">3D Playful &amp; Soft-Plastic tasarım Gemini ile, yeni özelliklerin kodu Claude yardımıyla hazırlandı.</p></div><div class="clay-subtile p-4 rounded-2xl"><h3 class="font-display font-black text-ink mb-1">Not</h3><p class="text-sm text-mutedInk leading-relaxed">Değerler yaklaşıktır, bilgilendirme amaçlıdır.</p></div>
+        </div>
+      </div>
+      <div>
+        <h2 class="font-display text-xl font-black text-ink mb-3">🔌 Kullanılan Servisler (hepsi ücretsiz)</h2>
+        <div class="grid sm:grid-cols-3 gap-3">
+          <div class="clay-subtile p-4 rounded-2xl"><h3 class="font-display font-black text-ink mb-1">USDA FoodData Central API</h3><p class="text-sm text-mutedInk leading-relaxed">ABD Tarım Bakanlığı’nın besin veritabanı. Ücretsiz anahtarla saatte 1.000 istek; veriler kamuya açık (CC0).</p></div><div class="clay-subtile p-4 rounded-2xl"><h3 class="font-display font-black text-ink mb-1">Supabase API</h3><p class="text-sm text-mutedInk leading-relaxed">Üye olma, giriş ve veritabanı. Ücretsiz plan kullanılıyor; her kullanıcı yalnızca kendi kaydını görebilir (RLS).</p></div><div class="clay-subtile p-4 rounded-2xl"><h3 class="font-display font-black text-ink mb-1">Cloudflare Workers</h3><p class="text-sm text-mutedInk leading-relaxed">USDA anahtarını tarayıcıdan gizleyen küçük sunucu kodu. Ücretsiz plan kullanılıyor.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-8 pt-2">
     <div class="clay-card px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-mutedInk" style="border-radius: 22px;">
       <p><strong class="font-display font-black text-ink">Caloriq</strong> — 3D Playful &amp; Soft-Plastic Nutrition Studio • USDA FoodData Central API</p>
       <p>Besin değerleri bilgilendirme amaçlıdır.</p>
@@ -2774,6 +2796,7 @@
       });
     })();
   </script>
+  <a href="#about" class="clay-card" style="position:fixed;left:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:40;padding:10px 16px;border-radius:9999px;font-weight:800;font-size:13px">ℹ️ Hakkında</a>
   <button type="button" id="authBtn" class="clay-card" style="position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;padding:12px 18px;border-radius:9999px;font-weight:800;font-size:14px">👤 Giriş Yap</button>
   <div id="authModal" class="hidden" style="position:fixed;inset:0;z-index:60;background:rgba(20,24,45,.55);display:flex;align-items:center;justify-content:center;padding:16px">
     <form id="authForm" class="clay-modal-box p-6 w-full max-w-sm flex flex-col gap-3">
