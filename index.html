@@ -313,7 +313,7 @@
           </div>
           <div>
             <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-violetIQ block">Bağlantı Merkezi</span>
-            <h3 id="apiModalTitle" class="font-display text-xl font-extrabold text-ink">CalorieNinjas API Ayarları</h3>
+            <h3 id="apiModalTitle" class="font-display text-xl font-extrabold text-ink">USDA FoodData Central API Ayarları</h3>
           </div>
         </div>
         <button
@@ -337,7 +337,7 @@
               API Anahtarı (<code class="font-mono text-violetIQ bg-[#EEF2FF] px-2 py-0.5 rounded-lg">X-Api-Key</code>)
             </label>
             <a
-              href="https://calorieninjas.com/api"
+              href="https://fdc.nal.usda.gov/api-key-signup"
               target="_blank"
               rel="noopener noreferrer"
               class="text-xs font-extrabold text-cyanEnd hover:text-violetIQ inline-flex items-center gap-1 transition-colors"
@@ -355,7 +355,7 @@
             <input
               type="password"
               id="apiKeyInput"
-              placeholder="CalorieNinjas X-Api-Key anahtarınızı yapıştırın..."
+              placeholder="USDA API anahtarınızı yapıştırın..."
               class="w-full pl-3.5 pr-11 py-2.5 text-sm bg-transparent text-ink placeholder:text-mutedInk/60 focus:outline-none font-mono"
             />
             <button
@@ -541,7 +541,7 @@
               Öğününü Doğal Dilde Yaz, 3D Makro Dengeni Gör
             </h1>
             <p class="text-xs text-mutedInk">
-              İngilizce besin ve ölçü ifadeleri (<code class="font-mono text-violetIQ font-bold">2 eggs, half avocado, 150g chicken</code>) anında ayrıştırılır.
+              Türkçe veya İngilizce besin ifadeleri (<code class="font-mono text-violetIQ font-bold">2 eggs, half avocado, 150g chicken</code>) anında ayrıştırılır.
             </p>
           </div>
         </div>
@@ -1131,7 +1131,7 @@
       >
         <div class="flex items-center gap-3">
           <span class="px-3 py-1.5 rounded-2xl text-xs font-mono font-extrabold text-white bg-gradient-to-r from-[#38BDF8] to-[#3B82F6] shadow-sm">
-            GET /v1/nutrition
+            GET /fdc/v1/foods/search
           </span>
           <div>
             <h3 class="font-display text-base font-black text-ink">Geliştirici API İnceleyici</h3>
@@ -1165,7 +1165,7 @@
                 </button>
               </div>
               <div id="inspectorUrl" class="clay-recessed p-3.5 font-mono text-xs text-ink break-all">
-                https://api.calorieninjas.com/v1/nutrition?query=
+                https://api.nal.usda.gov/fdc/v1/foods/search?query=
               </div>
             </div>
 
@@ -1212,7 +1212,7 @@
   <!-- Alt Bilgi (Footer) -->
   <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-8 pt-2">
     <div class="clay-card px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-mutedInk" style="border-radius: 22px;">
-      <p><strong class="font-display font-black text-ink">Caloriq</strong> — 3D Playful &amp; Soft-Plastic Nutrition Studio • CalorieNinjas API</p>
+      <p><strong class="font-display font-black text-ink">Caloriq</strong> — 3D Playful &amp; Soft-Plastic Nutrition Studio • USDA FoodData Central API</p>
       <p>Besin değerleri bilgilendirme amaçlıdır.</p>
     </div>
   </footer>
@@ -1225,7 +1225,7 @@
     // 1. DURUM YÖNETİMİ VE LOCALSTORAGE ANAHTARLARI
     // =========================================================================
     const STORAGE_KEYS = {
-      API_KEY: 'caloriq_api_key',
+      API_KEY: 'caloriq_usda_key',
       DEMO_MODE: 'caloriq_demo_mode',
       DAILY_LOG: 'caloriq_daily_log',
       DAILY_GOAL: 'caloriq_daily_goal',
@@ -1507,11 +1507,95 @@
       },
     ];
 
+    // Türkçe giriş + USDA FoodData Central
+    // [Türkçe adlar, USDA arama ifadesi, 1 adet/dilim gramı]
+    const TR_FOODS = [
+      ['yumurta','egg whole cooked boiled',50],['tavuk göğsü|tavuk','chicken breast cooked',120],
+      ['ekmek|ekmeği','bread white',30],['tam buğday ekmeği|tam buğday ekmek','bread whole wheat',32],
+      ['pirinç pilavı|pilav|pirinç','rice white cooked',158],['bulgur','bulgur cooked',182],['makarna','pasta cooked',140],
+      ['yoğurt|yoğurdu','yogurt plain whole milk',200],['süt','milk whole',200],['beyaz peynir','cheese feta',30],['kaşar','cheese cheddar',30],
+      ['muz','banana raw',118],['elma','apple raw',182],['portakal','orange raw',131],['domates','tomatoes red raw',123],['salatalık','cucumber raw',200],
+      ['avokado','avocado raw',150],['yulaf','oats',40],['zeytinyağı','oil olive',14],['tereyağı','butter salted',14],['zeytin','olives',4],['bal','honey',21],
+      ['somon','salmon cooked',150],['ton balığı','tuna canned',100],['kıyma|köfte','beef ground cooked',100],['mercimek','lentils cooked',198],
+      ['nohut','chickpeas cooked',164],['patates','potato boiled',170],['ceviz','walnuts',5],['badem','almonds',1.2],
+    ];
+    const WORD_NUMS = { 'yarım': 0.5, 'half': 0.5, 'çeyrek': 0.25, 'quarter': 0.25, 'bir': 1, 'iki': 2, 'üç': 3, 'dört': 4, 'beş': 5, 'a': 1, 'an': 1 };
+    const UNIT_G = { 'kg': 1000, 'gram': 1, 'gr': 1, 'g': 1, 'ml': 1, 'oz': 28.35, 'su bardağı': 200, 'bardak': 200, 'cups': 180, 'cup': 180, 'kase': 240, 'bowl': 240,
+      'yemek kaşığı': 14, 'tatlı kaşığı': 10, 'çay kaşığı': 5, 'tbsp': 14, 'tsp': 5, 'adet': 0, 'tane': 0, 'dilim': 0, 'slices': 0, 'slice': 0 };
+
+    function parseMeal(text) {
+      return text.replace(/İ/g, 'i').toLowerCase().replace(/(\d),(\d)/g, '$1.$2')
+        .split(/,|\+|\n|\s(?:ve|and)\s/).map((p) => p.trim()).filter(Boolean)
+        .map((raw) => {
+          let rest = ` ${raw.replace(/(\d)(\p{L})/gu, '$1 $2')} `;
+          let qty = null;
+          const num = rest.match(/\s(\d+(?:\.\d+)?)\s/);
+          if (num) { qty = parseFloat(num[1]); rest = rest.replace(num[0], ' '); }
+          for (const [w, v] of Object.entries(WORD_NUMS)) {
+            if (rest.includes(` ${w} `)) { if (qty === null) qty = v; rest = rest.replace(` ${w} `, ' '); }
+          }
+          let unit = null;
+          for (const u of Object.keys(UNIT_G)) {
+            if (rest.includes(` ${u} `)) { unit = u; rest = rest.replace(` ${u} `, ' '); break; }
+          }
+          const name = rest.trim();
+          let best = null, len = 0;
+          for (const [aliases, query, piece] of TR_FOODS) {
+            for (const a of aliases.split('|')) {
+              if (a.length > len && new RegExp(`(^|\\s)${a}(lar|ler)?($|\\s)`).test(name)) { best = { query, piece }; len = a.length; }
+            }
+          }
+          const piece = best ? best.piece : 100;
+          const grams = (qty ?? 1) * (unit && UNIT_G[unit] ? UNIT_G[unit] : piece);
+          const query = best ? best.query : /[çğıöşü]/.test(name) ? '' : name;
+          return { raw, name, query, grams };
+        });
+    }
+
+    const USDA_URL = 'https://api.nal.usda.gov/fdc/v1/foods/search?dataType=SR%20Legacy,Survey%20(FNDDS)&pageSize=25&query=';
+    const USDA_IDS = { calories: 1008, protein_g: 1003, fat_total_g: 1004, carbohydrates_total_g: 1005, fiber_g: 1079, sugar_g: 2000,
+      fat_saturated_g: 1258, sodium_mg: 1093, potassium_mg: 1092, cholesterol_mg: 1253 };
+
+    async function fetchUsda(text, key) {
+      const items = [], unknown = [];
+      let status = 200;
+      for (const part of parseMeal(text)) {
+        if (!part.query) { unknown.push(part.raw); continue; }
+        const res = await fetch(USDA_URL + encodeURIComponent(part.query), { headers: { 'X-Api-Key': key } });
+        status = res.status;
+        if (status === 401 || status === 403) throw new Error('INVALID_API_KEY');
+        if (status === 429) throw new Error('RATE_LIMIT');
+        if (!res.ok) throw new Error(`HTTP_${status}`);
+        const words = part.query.split(/\s+/).map((w) => w.replace(/s$/, ''));
+        const food = ((await res.json()).foods || [])
+          .filter((f) => words.every((w) => f.description.toLowerCase().includes(w)))
+          .sort((a, b) => a.description.length - b.description.length)[0];
+        if (!food) { unknown.push(part.raw); continue; }
+        const item = { name: part.name, usda_name: food.description, serving_size_g: round1(part.grams) };
+        for (const [field, id] of Object.entries(USDA_IDS)) {
+          const n = food.foodNutrients.find((x) => x.nutrientId === id);
+          item[field] = round1(((n && n.value) || 0) * part.grams / 100);
+        }
+        items.push(item);
+      }
+      return { items, unknown, status };
+    }
+
+    function demoFromTurkish(text) {
+      const parts = parseMeal(text);
+      const result = simulateDemoResponse(parts.map((p) => `${p.grams}g ${p.query || p.name}`).join(', '));
+      return result;
+    }
+
+    function dayKey(d = new Date()) {
+      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    }
+
     function round1(val) {
       return Math.round(val * 10) / 10;
     }
 
-    function simulateCalorieNinjasResponse(query) {
+    function simulateDemoResponse(query) {
       const cleaned = query.trim().toLowerCase();
       if (!cleaned) return { items: [] };
 
@@ -1521,6 +1605,7 @@
         .filter(Boolean);
 
       const items = [];
+      const unknown = [];
 
       parts.forEach((part) => {
         let multiplier = 1;
@@ -1543,10 +1628,15 @@
         const tspMatch = part.match(/(\d+(?:\.\d+)?)\s*(tsp|teaspoon|teaspoons)\b/i);
 
         let matchedFood = null;
+        let bestLen = 0;
         for (const entry of SMART_FOOD_DB) {
-          if (entry.keywords.some((kw) => part.includes(kw))) {
-            matchedFood = entry;
-            break;
+          for (const kw of entry.keywords) {
+            const safe = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const re = new RegExp('(^|[^\\p{L}])' + safe + '(es|s)?(?![\\p{L}])', 'u');
+            if (kw.length > bestLen && re.test(part)) {
+              matchedFood = entry;
+              bestLen = kw.length;
+            }
           }
         }
 
@@ -1585,36 +1675,11 @@
             sugar_g: round1(p.sugar_g * factor),
           });
         } else {
-          const nameClean = part
-            .replace(/\b(half|quarter|an|a|of)\b/gi, '')
-            .replace(/(\d+(?:\.\d+)?)\s*(g|gr|gram|grams|ml|oz|cup|cups|bowl|bowls|slice|slices|tbsp|tsp|medium|large|small)?\b/gi, '')
-            .trim();
-
-          if (nameClean.length >= 2) {
-            let grams = 100 * multiplier;
-            if (gramMatch) grams = parseFloat(gramMatch[1]);
-            else if (ozMatch) grams = parseFloat(ozMatch[1]) * 28.35;
-
-            const factor = grams / 100;
-            items.push({
-              name: nameClean,
-              calories: round1(135 * factor),
-              serving_size_g: round1(grams),
-              fat_total_g: round1(4.0 * factor),
-              fat_saturated_g: round1(1.1 * factor),
-              protein_g: round1(7.2 * factor),
-              sodium_mg: Math.round(80 * factor),
-              potassium_mg: Math.round(165 * factor),
-              cholesterol_mg: Math.round(10 * factor),
-              carbohydrates_total_g: round1(17.0 * factor),
-              fiber_g: round1(2.2 * factor),
-              sugar_g: round1(3.0 * factor),
-            });
-          }
+          unknown.push(part);
         }
       });
 
-      return { items };
+      return { items, unknown };
     }
 
     // =========================================================================
@@ -1692,7 +1757,7 @@
 
       if (!candidateKey) {
         feedbackBox.className = 'p-3.5 rounded-2xl text-xs font-bold border bg-[#FEF3C7] border-[#FDE68A] text-[#9A5B00]';
-        feedbackBox.textContent = 'Lütfen test etmek için önce geçerli bir CalorieNinjas X-Api-Key girin.';
+        feedbackBox.textContent = 'Lütfen test etmek için önce geçerli bir USDA API girin.';
         feedbackBox.classList.remove('hidden');
         return;
       }
@@ -1700,11 +1765,11 @@
       testBtn.disabled = true;
       testBtn.textContent = 'Test Ediliyor...';
       feedbackBox.className = 'p-3.5 rounded-2xl text-xs font-bold border bg-[#EEF2FF] border-[#D8E2FF] text-mutedInk';
-      feedbackBox.textContent = 'CalorieNinjas API sunucusuna bağlantı testi gönderiliyor...';
+      feedbackBox.textContent = 'USDA FoodData Central API sunucusuna bağlantı testi gönderiliyor...';
       feedbackBox.classList.remove('hidden');
 
       try {
-        const res = await fetch('https://api.calorieninjas.com/v1/nutrition?query=1%20apple', {
+        const res = await fetch(USDA_URL + 'apple', {
           method: 'GET',
           headers: {
             'X-Api-Key': candidateKey,
@@ -1739,7 +1804,7 @@
       if (rawKey) {
         appState.demoMode = false;
         localStorage.setItem(STORAGE_KEYS.DEMO_MODE, 'false');
-        showToast('API anahtarı kaydedildi. CalorieNinjas API aktif!', 'success');
+        showToast('API anahtarı kaydedildi. USDA FoodData Central API aktif!', 'success');
         closeApiModal();
       } else {
         appState.demoMode = true;
@@ -1777,7 +1842,7 @@
       updateModeUI();
       renderInspectorHeaders();
       showToast(
-        appState.demoMode ? 'Akıllı NLP Demo Modu etkin.' : 'CalorieNinjas Canlı API etkin.',
+        appState.demoMode ? 'Akıllı NLP Demo Modu etkin.' : 'USDA FoodData Central Canlı API etkin.',
         'info'
       );
     }
@@ -1892,7 +1957,7 @@
 
       setLoadingState(true);
       const encodedQuery = encodeURIComponent(query);
-      const endpointUrl = `https://api.calorieninjas.com/v1/nutrition?query=${encodedQuery}`;
+      const endpointUrl = USDA_URL + encodedQuery;
       const startTime = performance.now();
 
       try {
@@ -1900,7 +1965,7 @@
 
         if (appState.demoMode) {
           await new Promise((r) => setTimeout(r, 200));
-          data = simulateCalorieNinjasResponse(query);
+          data = demoFromTurkish(query);
           const latency = Math.round(performance.now() - startTime);
 
           updateDevInspector({
@@ -1915,46 +1980,24 @@
             throw new Error('NO_API_KEY');
           }
 
-          const response = await fetch(endpointUrl, {
-            method: 'GET',
-            headers: {
-              'X-Api-Key': appState.apiKey,
-              Accept: 'application/json',
-            },
-          });
-
-          const latency = Math.round(performance.now() - startTime);
-          const statusLabel = `${response.status} ${response.statusText || ''}`.trim();
-
-          let responseBody = null;
-          try {
-            responseBody = await response.json();
-          } catch (_) {
-            responseBody = { error: 'JSON yanıtı çözümlenemedi' };
-          }
-
+          data = await fetchUsda(query, appState.apiKey);
           updateDevInspector({
             url: endpointUrl,
-            status: statusLabel,
-            latencyMs: latency,
+            status: `${data.status} OK`,
+            latencyMs: Math.round(performance.now() - startTime),
             isDemo: false,
-            rawJson: responseBody,
+            rawJson: data,
           });
-
-          if (!response.ok) {
-            if (response.status === 401 || response.status === 403) {
-              throw new Error('INVALID_API_KEY');
-            }
-            if (response.status === 429) {
-              throw new Error('RATE_LIMIT');
-            }
-            throw new Error(`HTTP_${response.status}`);
-          }
-
-          data = responseBody;
         }
 
         const items = Array.isArray(data?.items) ? data.items : [];
+        if (data?.unknown?.length) {
+          showToast(`Tanınmadı, toplama katılmadı: ${data.unknown.join(', ')}`, 'warning');
+        }
+        if (items.some((i) => !Number.isFinite(Number(i.calories)) || !Number.isFinite(Number(i.protein_g)))) {
+          showError('Kalori Verisi Yok', 'API bu anahtar için kalori veya protein değeri döndürmüyor (ücretli alan).', true);
+          return;
+        }
         if (items.length === 0) {
           showError(
             'Besin Bulunamadı',
@@ -1979,7 +2022,7 @@
         } else if (err.message === 'INVALID_API_KEY') {
           showError(
             'Geçersiz API Anahtarı (401/403)',
-            'CalorieNinjas API anahtarınız doğrulanamadı. Anahtarınızı kontrol edin veya Demo Modu ile devam edin.',
+            'USDA FoodData Central API anahtarınız doğrulanamadı. Anahtarınızı kontrol edin veya Demo Modu ile devam edin.',
             true
           );
         } else if (err.message === 'RATE_LIMIT') {
@@ -1991,7 +2034,7 @@
         } else {
           showError(
             'Bağlantı Hatası',
-            'CalorieNinjas sunucusuna erişilemedi. İnternet bağlantınızı kontrol edin veya Demo Moduna geçin.',
+            'USDA FoodData Central sunucusuna erişilemedi. İnternet bağlantınızı kontrol edin veya Demo Moduna geçin.',
             true
           );
         }
@@ -2306,6 +2349,7 @@
           carbohydrates_total_g: item.carbohydrates_total_g,
           fat_total_g: item.fat_total_g,
           time: timeStr,
+          date: dayKey(),
         });
       });
 
@@ -2353,7 +2397,7 @@
     }
 
     function confirmResetDay() {
-      appState.dailyLog = [];
+      appState.dailyLog = appState.dailyLog.filter((e) => e.date !== dayKey());
       persistDailyLog();
       cancelResetDay();
       renderDailyTracker();
@@ -2399,14 +2443,15 @@
       const todayIdx = jsDay === 0 ? 6 : jsDay - 1;
 
       // Önceki günler için referans oranlar, bugün için gerçek kaydedilen kalori
-      const sampleRatios = [0.82, 0.94, 0.76, 1.03, 0.88, 0.91, 0.79];
       const maxScale = Math.max(goal * 1.15, todayCalories, 1000);
 
       chartContainer.innerHTML = dayNames
         .map((day, idx) => {
           const isToday = idx === todayIdx;
-          const kcal = isToday ? todayCalories : Math.round(goal * sampleRatios[idx]);
-          const heightPct = Math.max(14, Math.min(100, Math.round((kcal / maxScale) * 100)));
+          const date = new Date();
+          date.setDate(date.getDate() - todayIdx + idx);
+          const kcal = Math.round(appState.dailyLog.filter((e) => e.date === dayKey(date)).reduce((sum, e) => sum + (Number(e.calories) || 0), 0));
+          const heightPct = Math.max(kcal ? 14 : 0, Math.min(100, Math.round((kcal / maxScale) * 100)));
 
           const barGradient = isToday
             ? 'bg-gradient-to-t from-[#FF6B8B] to-[#FF8E72]'
@@ -2438,9 +2483,10 @@
 
     function renderDailyTracker() {
       const goal = appState.dailyGoal;
+      const todayLog = appState.dailyLog.filter((e) => e.date === dayKey());
       document.getElementById('dailyGoalText').textContent = `${goal} kcal`;
 
-      const totals = appState.dailyLog.reduce(
+      const totals = todayLog.reduce(
         (acc, entry) => {
           acc.calories += Number(entry.calories) || 0;
           return acc;
@@ -2484,9 +2530,9 @@
       const countBadge = document.getElementById('dailyLogBadge');
       const resetBtn = document.getElementById('requestResetDayBtn');
 
-      countBadge.textContent = appState.dailyLog.length;
+      countBadge.textContent = todayLog.length;
 
-      if (appState.dailyLog.length === 0) {
+      if (todayLog.length === 0) {
         resetBtn.classList.add('hidden');
         document.getElementById('confirmResetDayGroup').classList.add('hidden');
         listEl.innerHTML = `
@@ -2504,7 +2550,7 @@
         resetBtn.classList.remove('hidden');
       }
 
-      listEl.innerHTML = appState.dailyLog
+      listEl.innerHTML = todayLog
         .map((entry) => {
           const emoji = getFoodEmoji(entry.rawName || entry.name);
           const title = entry.name ? entry.name.charAt(0).toUpperCase() + entry.name.slice(1) : 'Besin';
