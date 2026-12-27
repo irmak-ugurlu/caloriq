@@ -1165,7 +1165,7 @@
                 </button>
               </div>
               <div id="inspectorUrl" class="clay-recessed p-3.5 font-mono text-xs text-ink break-all">
-                https://api.nal.usda.gov/fdc/v1/foods/search?query=
+                https://caloriq-api.irmak-ugrl18.workers.dev/?query=
               </div>
             </div>
 
@@ -1226,7 +1226,7 @@
     // =========================================================================
     const STORAGE_KEYS = {
       API_KEY: 'caloriq_usda_key',
-      DEMO_MODE: 'caloriq_demo_mode',
+      DEMO_MODE: 'proxy_caloriq_demo_mode',
       DAILY_LOG: 'caloriq_daily_log',
       DAILY_GOAL: 'caloriq_daily_goal',
     };
@@ -1552,7 +1552,7 @@
         });
     }
 
-    const USDA_URL = 'https://api.nal.usda.gov/fdc/v1/foods/search?dataType=SR%20Legacy,Survey%20(FNDDS)&pageSize=25&query=';
+    const USDA_URL = 'https://caloriq-api.irmak-ugrl18.workers.dev/?query=';
     const USDA_IDS = { calories: 1008, protein_g: 1003, fat_total_g: 1004, carbohydrates_total_g: 1005, fiber_g: 1079, sugar_g: 2000,
       fat_saturated_g: 1258, sodium_mg: 1093, potassium_mg: 1092, cholesterol_mg: 1253 };
 
@@ -1561,7 +1561,7 @@
       let status = 200;
       for (const part of parseMeal(text)) {
         if (!part.query) { unknown.push(part.raw); continue; }
-        const res = await fetch(USDA_URL + encodeURIComponent(part.query), { headers: { 'X-Api-Key': key } });
+        const res = await fetch(USDA_URL + encodeURIComponent(part.query));
         status = res.status;
         if (status === 401 || status === 403) throw new Error('INVALID_API_KEY');
         if (status === 429) throw new Error('RATE_LIMIT');
@@ -1693,11 +1693,7 @@
         const savedLog = JSON.parse(localStorage.getItem(STORAGE_KEYS.DAILY_LOG) || '[]');
 
         appState.apiKey = savedKey;
-        if (!savedKey) {
-          appState.demoMode = true;
-        } else {
-          appState.demoMode = savedDemo !== null ? savedDemo === 'true' : false;
-        }
+        appState.demoMode = savedDemo === 'true';
 
         if (!isNaN(savedGoal) && savedGoal >= 500) {
           appState.dailyGoal = savedGoal;
@@ -1730,6 +1726,8 @@
     // 4. API AYARLARI MODALI & DEMO MODU YÖNETİMİ
     // =========================================================================
     function openApiModal() {
+      showToast('Anahtar girmene gerek yok, canlı veri hazır.', 'info');
+      return;
       document.getElementById('apiTestFeedback').classList.add('hidden');
       document.getElementById('apiSettingsModal').classList.remove('hidden');
     }
@@ -1976,10 +1974,6 @@
             rawJson: data,
           });
         } else {
-          if (!appState.apiKey) {
-            throw new Error('NO_API_KEY');
-          }
-
           data = await fetchUsda(query, appState.apiKey);
           updateDevInspector({
             url: endpointUrl,
@@ -2621,14 +2615,7 @@
         }
       }
 
-      headersEl.textContent = JSON.stringify(
-        {
-          Accept: 'application/json',
-          'X-Api-Key': keyDisplay,
-        },
-        null,
-        2
-      );
+      headersEl.textContent = JSON.stringify({ Accept: 'application/json' }, null, 2);
     }
 
     function syntaxHighlightJson(jsonObj) {
