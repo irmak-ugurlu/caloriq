@@ -276,6 +276,38 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #8B5CF6;
     }
+
+    /* ===== Koyu mod ===== */
+    html.dark { color-scheme: dark; }
+    html.dark body { background: linear-gradient(135deg, #12162B 0%, #1A1838 50%, #221B3D 100%); color: #EEF0FF; }
+    html.dark .clay-card, html.dark .clay-modal-box {
+      background: #222745 !important; border-color: rgba(255,255,255,.07) !important;
+      box-shadow: 0 18px 36px rgba(0,0,0,.45), inset 3px 3px 8px rgba(255,255,255,.07), inset -4px -4px 10px rgba(0,0,0,.3) !important; }
+    html.dark .clay-subtile, html.dark .clay-btn-pill-white {
+      background: #2B3156 !important; color: #EEF0FF; border-color: rgba(255,255,255,.07) !important;
+      box-shadow: 0 8px 18px rgba(0,0,0,.35), inset 2px 2px 5px rgba(255,255,255,.08) !important; }
+    html.dark .clay-recessed, html.dark input, html.dark pre:not([class*="bg-[#1"]) {
+      background: #191D36 !important; color: #EEF0FF;
+      box-shadow: inset 4px 4px 10px rgba(0,0,0,.45), inset -2px -2px 6px rgba(255,255,255,.05) !important; }
+    html.dark .text-ink { color: #EEF0FF !important; }
+    html.dark .text-mutedInk { color: #A9B2D8 !important; }
+    html.dark [class~="bg-white"], html.dark [class*="bg-white/"], html.dark [class*="bg-[#EEF2FF]"] { background-color: #2B3156 !important; }
+    html.dark [class*="from-[#EEF3FF]"] { background-image: linear-gradient(135deg, #262C50, #2E2A55) !important; }
+    html.dark [class*="clay-blob"] { opacity: .25; }
+
+    .theme-toggle {
+      position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 40;
+      width: 52px; height: 52px; border-radius: 9999px; font-size: 22px;
+      background: linear-gradient(145deg, #8B5CF6, #6366F1);
+      box-shadow: 0 10px 22px rgba(30,36,64,.35), inset 2px 2px 6px rgba(255,255,255,.4); }
+
+    /* ===== Mobil ===== */
+    @media (max-width: 640px) {
+      header { position: static !important; padding: 8px 10px 0 !important; }
+      header > div { padding: 10px 12px !important; border-radius: 20px !important; gap: 8px !important; }
+      input { font-size: 16px !important; }
+      main { padding-left: 10px !important; padding-right: 10px !important; padding-bottom: 80px !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-[#8B5CF6] selection:text-white relative">
@@ -2716,6 +2748,21 @@
     }
 
     window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+  <button type="button" id="themeToggle" class="theme-toggle" aria-label="Açık veya koyu modu değiştir"></button>
+  <script>
+    (() => {
+      const btn = document.getElementById('themeToggle');
+      const apply = (dark) => { document.documentElement.classList.toggle('dark', dark); btn.textContent = dark ? '☀️' : '🌙'; };
+      let saved = null;
+      try { saved = localStorage.getItem('caloriq_theme'); } catch (_) {}
+      apply(saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+      btn.addEventListener('click', () => {
+        const dark = !document.documentElement.classList.contains('dark');
+        apply(dark);
+        try { localStorage.setItem('caloriq_theme', dark ? 'dark' : 'light'); } catch (_) {}
+      });
+    })();
   </script>
 </body>
 </html>
