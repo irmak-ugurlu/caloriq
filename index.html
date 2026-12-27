@@ -2838,9 +2838,22 @@
       $('authForm').onsubmit = async (e) => {
         e.preventDefault();
         const creds = { email: $('authEmail').value.trim(), password: $('authPass').value };
-        $('authMsg').textContent = 'Bekle...';
-        const { error } = e.submitter?.value === 'signup' ? await db.auth.signUp(creds) : await db.auth.signInWithPassword(creds);
-        $('authMsg').textContent = error ? `Olmadı: ${error.message}` : '';
+        const msg = $('authMsg');
+        const action = e.submitter?.value === 'signup' ? 'signUp' : 'signInWithPassword';
+        let sec = 0;
+        msg.textContent = 'Bekle... (v3)';
+        const tick = setInterval(() => { msg.textContent = `Bekle... (v3) ${++sec} sn`; }, 1000);
+        try {
+          const { error } = await Promise.race([
+            db.auth[action](creds),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('20 saniyede cevap gelmedi')), 20000)),
+          ]);
+          msg.textContent = error ? `Olmadı: ${error.message}` : '';
+        } catch (err) {
+          msg.textContent = `Hata (v3): ${err.name}: ${err.message}`;
+        } finally {
+          clearInterval(tick);
+        }
       };
     })();
   </script>
