@@ -2772,5 +2772,73 @@
       });
     })();
   </script>
+  <button type="button" id="authBtn" class="clay-card" style="position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;padding:12px 18px;border-radius:9999px;font-weight:800;font-size:14px">👤 Giriş Yap</button>
+  <div id="authModal" class="hidden" style="position:fixed;inset:0;z-index:60;background:rgba(20,24,45,.55);display:flex;align-items:center;justify-content:center;padding:16px">
+    <form id="authForm" class="clay-modal-box p-6 w-full max-w-sm flex flex-col gap-3">
+      <h3 class="font-display text-xl font-extrabold text-ink">Caloriq Hesabı</h3>
+      <input id="authEmail" type="email" required autocomplete="email" placeholder="E-posta" class="clay-recessed px-4 py-3 rounded-2xl outline-none">
+      <input id="authPass" type="password" required minlength="6" autocomplete="current-password" placeholder="Şifre (en az 6 karakter)" class="clay-recessed px-4 py-3 rounded-2xl outline-none">
+      <p id="authMsg" class="text-xs font-bold text-coralStart"></p>
+      <button type="submit" value="login" class="clay-btn clay-btn-violet py-3 rounded-2xl">Giriş Yap</button>
+      <button type="submit" value="signup" class="clay-btn clay-btn-mint py-3 rounded-2xl">Üye Ol</button>
+      <button type="button" id="authClose" class="text-xs font-bold text-mutedInk">Üye olmadan devam et</button>
+    </form>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      if (!window.supabase) { $('authBtn').classList.add('hidden'); return; }
+      const db = window.supabase.createClient('https://znutikwtacvgzbbqfbno.supabase.co', 'sb_publishable__uYjciuOr6I8IKHIiDKBRw_JVrCzBUg');
+      const OWNER = 'caloriq_owner';
+      let user = null, ready = false;
+
+      async function push() {
+        if (!user || !ready) return;
+        const { error } = await db.from('user_data').upsert({ user_id: user.id, log: appState.dailyLog, goal: appState.dailyGoal });
+        if (error) showToast('Kayıt hesabına yazılamadı.', 'warning');
+      }
+      const origPersist = persistDailyLog;
+      persistDailyLog = () => { origPersist(); push(); };
+      const origGoal = saveDailyGoal;
+      saveDailyGoal = (...args) => { origGoal(...args); push(); };
+
+      async function load(u) {
+        const { data, error } = await db.from('user_data').select('log, goal').eq('user_id', u.id).maybeSingle();
+        if (error) { showToast('Hesap verileri alınamadı.', 'warning'); return; }
+        const cloud = data?.log || [];
+        const guest = localStorage.getItem(OWNER) ? [] : appState.dailyLog.filter((e) => !cloud.some((c) => c.id === e.id));
+        appState.dailyLog = [...guest, ...cloud];
+        if (data?.goal) appState.dailyGoal = data.goal;
+        localStorage.setItem(OWNER, u.id);
+        ready = true;
+        persistDailyLog();
+        renderDailyTracker();
+      }
+
+      db.auth.onAuthStateChange((_event, session) => {
+        const next = session?.user || null;
+        if (next?.id === user?.id) return;
+        user = next; ready = false;
+        $('authBtn').textContent = user ? '🚪 Çıkış Yap' : '👤 Giriş Yap';
+        $('authBtn').title = user ? user.email : '';
+        if (user) { $('authModal').classList.add('hidden'); setTimeout(() => load(next), 0); }
+        else if (localStorage.getItem(OWNER)) {
+          localStorage.removeItem(OWNER);
+          appState.dailyLog = []; origPersist(); renderDailyTracker();
+        }
+      });
+
+      $('authBtn').onclick = () => user ? db.auth.signOut() : $('authModal').classList.remove('hidden');
+      $('authClose').onclick = () => $('authModal').classList.add('hidden');
+      $('authForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const creds = { email: $('authEmail').value.trim(), password: $('authPass').value };
+        $('authMsg').textContent = 'Bekle...';
+        const { error } = e.submitter?.value === 'signup' ? await db.auth.signUp(creds) : await db.auth.signInWithPassword(creds);
+        $('authMsg').textContent = error ? `Olmadı: ${error.message}` : '';
+      };
+    })();
+  </script>
 </body>
 </html>
