@@ -2789,7 +2789,11 @@
     (() => {
       const $ = (id) => document.getElementById(id);
       if (!window.supabase) { $('authBtn').classList.add('hidden'); return; }
-      const db = window.supabase.createClient('https://znutikwtacvgzbbqfbno.supabase.co', 'sb_publishable__uYjciuOr6I8IKHIiDKBRw_JVrCzBUg');
+      const db = window.supabase.createClient('https://znutikwtacvgzbbqfbno.supabase.co', 'sb_publishable__uYjciuOr6I8IKHIiDKBRw_JVrCzBUg', {
+        // Sekmeler arası kilit takılmasın, istek 15 saniyede cevap vermezse hata göstersin
+        auth: { lock: (_name, _timeout, fn) => fn() },
+        global: { fetch: (url, opts = {}) => fetch(url, { ...opts, signal: AbortSignal.timeout(15000) }) },
+      });
       const OWNER = 'caloriq_owner';
       let user = null, ready = false;
 
