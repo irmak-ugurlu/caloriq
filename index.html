@@ -335,6 +335,27 @@
     @keyframes wave { to { transform: translateX(-50%); } }
     .water-glass b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 30px; color: #1E2440; text-shadow: 0 0 8px #fff, 0 0 4px #fff; }
 
+    .m-svg { width: 100%; height: auto; overflow: visible; }
+    .m-ring { fill: none; stroke: #1E2440; stroke-width: 9; stroke-linecap: round; }
+    .m-limb { fill: none; stroke: #1E2440; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+    html.dark .m-ring, html.dark .m-limb { stroke: #fff; }
+    .m-stage { width: 150px; margin: 8px auto; }
+    .m-drink { transform-origin: 103px 66px; animation: m-drink 3s ease-in-out infinite; }
+    .m-eat { transform-origin: 103px 66px; animation: m-eat 1.4s ease-in-out infinite; }
+    .m-lift-l { transform-origin: 27px 68px; animation: m-lift-l 1.6s ease-in-out infinite; }
+    .m-lift-r { transform-origin: 103px 66px; animation: m-lift-r 1.6s ease-in-out infinite; }
+    .m-wave { transform-origin: 103px 66px; animation: m-eat 2s ease-in-out infinite; }
+    @keyframes m-drink { 0%,100% { transform: rotate(38deg); } 35%,75% { transform: rotate(0deg); } }
+    @keyframes m-eat { 0%,100% { transform: rotate(22deg); } 50% { transform: rotate(0deg); } }
+    @keyframes m-lift-l { 0%,100% { transform: rotate(-30deg); } 50% { transform: rotate(14deg); } }
+    @keyframes m-lift-r { 0%,100% { transform: rotate(30deg); } 50% { transform: rotate(-14deg); } }
+    @media (prefers-reduced-motion: reduce) { .m-svg * { animation: none !important; } }
+    .mascot-scale { width: 90px; flex: none; }
+    .mascot-scale.happy { filter: drop-shadow(0 0 10px #34D399); }
+
+    .water-tube { width: 26px; height: 70px; border-radius: 13px; background: rgba(147,197,253,.25); display: flex; align-items: flex-end; overflow: hidden; }
+    .water-tube div { width: 100%; background: linear-gradient(180deg,#38BDF8,#2563EB); }
+
     .theme-toggle {
       position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 40;
       width: 52px; height: 52px; border-radius: 9999px; font-size: 22px;
@@ -1287,7 +1308,7 @@
         <button type="button" id="eqBtn" class="clay-btn clay-btn-violet px-4 py-2 rounded-full">Eşitle</button>
       </div>
       <div class="flex items-start gap-3">
-        <div id="mascot" class="mascot"><span>• •</span><i></i></div>
+        <div id="mascot" class="mascot-scale" data-mascot="idle"></div>
         <div class="flex-1"><p id="mascotSay" class="font-bold text-ink"></p><div id="tips" class="flex flex-wrap gap-2 mt-2"></div></div>
       </div>
     </section>
@@ -1310,6 +1331,7 @@
         <button class="clay-btn clay-btn-violet px-5 py-2 rounded-full">Tabak Kur</button>
       </form>
       <div id="frDishes" class="grid sm:grid-cols-2 gap-2 mt-3"></div>
+      <div class="m-stage" data-mascot="eat"></div>
       <p id="frOut" class="font-bold text-ink mt-3"></p>
     </section>
     <section id="share" class="clay-card p-5 sm:p-7" style="border-radius:26px">
@@ -1334,6 +1356,7 @@
       </div>
       <p id="bmiOut" class="font-bold text-ink mt-3"></p>
       <h2 class="font-display text-xl font-black text-ink mt-6">🏃 Spora Göre Günlük İhtiyaç</h2>
+      <div class="m-stage" data-mascot="lift"></div>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 text-sm font-bold text-mutedInk">
         <label>Spor türü<select id="hType" class="clay-recessed w-full px-3 py-2 rounded-2xl text-ink outline-none mt-1"><optgroup label="Yürüyüş ve koşu"><option value="walk">Yürüyüş (orta tempo)</option><option value="walkfast">Tempolu yürüyüş</option><option value="hike">Doğa yürüyüşü</option><option value="jog">Hafif koşu (jogging)</option><option value="run">Koşu (~8 km/s)</option><option value="run10">Koşu (~10 km/s)</option><option value="run12">Koşu (~12 km/s)</option></optgroup><optgroup label="Bisiklet"><option value="bikeeasy">Gezi bisikleti (yavaş)</option><option value="bike">Bisiklet (genel)</option><option value="bikefast">Bisiklet (hızlı)</option><option value="mtb">Dağ bisikleti</option><option value="spin">Kondisyon bisikleti</option></optgroup><optgroup label="Su sporları"><option value="swim">Yüzme (rahat)</option><option value="swimfast">Yüzme (tempolu)</option><option value="aqua">Su aerobiği</option><option value="waterpolo">Su topu</option><option value="row">Kürek</option><option value="kayak">Kano / kayak (orta)</option></optgroup><optgroup label="Salon ve kondisyon"><option value="gym">Ağırlık (set-tekrar)</option><option value="gymhard">Ağır halter / vücut geliştirme</option><option value="circuit">Dairesel antrenman</option><option value="hiit">HIIT</option><option value="hiithard">Tabata / yoğun HIIT</option><option value="elliptical">Eliptik</option><option value="stair">Merdiven makinesi</option><option value="rope">İp atlama</option><option value="aerobic">Aerobik</option><option value="step">Step</option></optgroup><optgroup label="Esneklik ve dans"><option value="pilates">Pilates</option><option value="yoga">Hatha yoga</option><option value="poweryoga">Power yoga</option><option value="stretch">Esneme</option><option value="ballet">Bale</option><option value="folk">Halk oyunları</option><option value="ballroom">Salon dansı (hızlı)</option></optgroup><optgroup label="Takım ve raket sporları"><option value="football">Futbol (amatör)</option><option value="footballpro">Futbol (müsabaka)</option><option value="basket">Basketbol</option><option value="volley">Voleybol</option><option value="volleypro">Voleybol (müsabaka)</option><option value="beachvolley">Plaj voleybolu</option><option value="handball">Hentbol (takım)</option><option value="tennis">Tenis</option><option value="tabletennis">Masa tenisi</option><option value="badminton">Badminton</option><option value="squash">Squash</option></optgroup><optgroup label="Dövüş sporları"><option value="boxbag">Boks (kum torbası)</option><option value="boxspar">Boks (sparring)</option><option value="martial">Judo / karate / tekvando</option><option value="wrestle">Güreş</option></optgroup><optgroup label="Diğer branşlar"><option value="climb">Kaya tırmanışı</option><option value="fence">Eskrim</option><option value="horse">Binicilik</option><option value="archery">Okçuluk</option><option value="golf">Golf</option><option value="skate">Kaykay</option><option value="gymnast">Cimnastik</option><option value="frisbee">Ultimate frizbi</option></optgroup></select></label>
         <label>Spor (dk/gün)<input id="hSport" type="number" min="0" max="300" inputmode="numeric" class="clay-recessed w-full px-3 py-2 rounded-2xl text-ink outline-none mt-1"></label>
@@ -1345,6 +1368,7 @@
     </section>
     <section id="su" class="clay-card p-5 sm:p-7" style="border-radius:26px">
       <h2 class="font-display text-xl font-black text-ink">💧 Su Takibi</h2>
+      <div class="m-stage" data-mascot="drink"></div>
       <div class="water-glass"><div id="waterFill" class="water-fill"><svg viewBox="0 0 400 20" preserveAspectRatio="none"><path d="M0 10 Q50 0 100 10 T200 10 T300 10 T400 10 V20 H0Z"/></svg></div><b id="waterPct">%0</b></div>
       <p id="waterOut" class="font-bold text-ink text-center"></p>
       <label class="flex flex-wrap items-center justify-center gap-2 mt-2 text-sm font-bold text-mutedInk">Hedefim (ml)
@@ -1359,6 +1383,9 @@
         <button type="button" id="waterAdd" class="clay-btn-pill-white px-4 py-2 rounded-full">ml ekle</button>
         <button type="button" id="waterSub" class="clay-btn-pill-white px-4 py-2 rounded-full">ml geri al</button>
       </div>
+      <h3 class="font-display font-black text-ink mt-5 text-center">Bu Haftaki Su</h3>
+      <div id="waterWeek" class="flex items-end justify-center gap-2 mt-2"></div>
+      <p id="waterSync" class="text-xs text-mutedInk text-center mt-2"></p>
       <p class="text-xs text-mutedInk text-center mt-3">Hamilelik, böbrek veya kalp hastalığında su miktarını doktoruna danış.</p>
     </section>
   </main>
@@ -3055,8 +3082,10 @@
         renderDailyTracker();
       }
 
+      window.caloriqDb = db;
       db.auth.onAuthStateChange((_event, session) => {
         const next = session?.user || null;
+        if (next?.id !== user?.id || !next) window.dispatchEvent(new CustomEvent('caloriq-auth', { detail: next }));
         if (next?.id === user?.id) return;
         user = next; ready = false;
         $('authBtn').textContent = user ? '🚪 Çıkış Yap' : '👤 Giriş Yap';
@@ -3364,6 +3393,49 @@
       const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
       const body = read('caloriq_body');
       let water = read('caloriq_water');
+      let history = read('caloriq_water_log'), user = null, cloudOk = false, timer;
+      if (water.day && water.ml && !(water.day in history)) history[water.day] = water.ml;
+      function week() {
+        const now = new Date(), monday = (now.getDay() + 6) % 7;
+        $('waterWeek').textContent = '';
+        ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].forEach((name, i) => {
+          const d = new Date(); d.setDate(d.getDate() - monday + i);
+          const ml = history[dayKey(d)] || 0;
+          const col = document.createElement('div');
+          col.className = 'flex flex-col items-center gap-1 text-[10px] font-bold text-mutedInk';
+          col.title = `${name}: ${ml} ml`;
+          const tube = document.createElement('div'); tube.className = 'water-tube';
+          const fill = document.createElement('div'); fill.style.height = `${Math.min(100, ml / goal * 100)}%`;
+          tube.appendChild(fill);
+          col.append(tube, name, Object.assign(document.createElement('span'), { textContent: (ml / 1000).toFixed(1) + ' L' }));
+          $('waterWeek').appendChild(col);
+        });
+        $('waterSync').textContent = !user ? 'Giriş yaparsan su kayıtların hesabında saklanır.' : cloudOk ? 'Hesabına kaydediliyor ✓' : 'Şu an yalnızca bu cihazda saklanıyor.';
+      }
+      async function upload() {
+        if (!user || !cloudOk) return;
+        const { error } = await window.caloriqDb.from('user_data').upsert({ user_id: user.id, water: history });
+        if (error) { cloudOk = false; week(); }
+      }
+      window.addEventListener('caloriq-auth', (e) => {
+        const next = e.detail;
+        if (!next) {
+          if (user) { history = {}; water = { day: dayKey(), ml: 0 }; save('caloriq_water_log', history); save('caloriq_water', water); }
+          user = null; cloudOk = false; draw(); return;
+        }
+        user = next;
+        setTimeout(async () => {
+          const { data, error } = await window.caloriqDb.from('user_data').select('water').eq('user_id', next.id).maybeSingle();
+          cloudOk = !error;
+          if (!error) {
+            history = { ...history, ...(data?.water || {}) };
+            water = { day: dayKey(), ml: history[dayKey()] || 0 };
+            save('caloriq_water_log', history); save('caloriq_water', water);
+            upload();
+          }
+          draw();
+        }, 0);
+      });
       const fields = { hKg: 'kg', hCm: 'cm', hSport: 'sport', hType: 'stype', hAge: 'age', hSex: 'sex', waterGoal: 'water' };
       let goal = 2000;
       function draw() {
@@ -3390,7 +3462,7 @@
             $('needOut').appendChild(box);
           }
         } else $('needOut').textContent = 'Kilo, boy, yaş (18+) ve cinsiyetini yaz.';
-        if (water.day !== dayKey()) water = { day: dayKey(), ml: 0 };
+        if (water.day !== dayKey()) water = { day: dayKey(), ml: history[dayKey()] || 0 };
         const suggested = kg >= 30 ? Math.round((kg * 33 + sport / 30 * 350) / 100) * 100 : 2000;
         goal = Number(body.water) >= 500 ? Number(body.water) : suggested;
         $('waterGoal').placeholder = suggested;
@@ -3399,13 +3471,14 @@
         $('waterFill').style.height = `${Math.min(100, pct)}%`;
         $('waterPct').textContent = `%${pct}`;
         $('waterOut').textContent = `Bugün: ${(water.ml / 1000).toFixed(1)} L / ${(goal / 1000).toFixed(1)} L ${water.ml >= goal ? '🎉' : ''}`;
+        week();
       }
       for (const [id, key] of Object.entries(fields)) {
         if (id === 'hType' && body[key] === 'other') delete body[key];
         $(id).value = body[key] || (id === 'hType' ? 'walk' : '');
         $(id).oninput = () => { body[key] = $(id).value; save('caloriq_body', body); draw(); };
       }
-      const drink = (ml) => { draw(); water.ml = Math.max(0, water.ml + ml); save('caloriq_water', water); draw(); };
+      const drink = (ml) => { draw(); water.ml = Math.max(0, water.ml + ml); save('caloriq_water', water); history[water.day] = water.ml; save('caloriq_water_log', history); draw(); clearTimeout(timer); timer = setTimeout(upload, 600); };
       document.querySelectorAll('#su [data-ml]').forEach((b) => { b.onclick = () => drink(Number(b.dataset.ml)); });
       $('waterAdd').onclick = () => drink(Math.abs(Number($('waterCustom').value)) || 0);
       $('waterSub').onclick = () => drink(-(Math.abs(Number($('waterCustom').value)) || 0));
@@ -3691,6 +3764,31 @@ Muzlu dondurma|Dünya|muz,kakao`.split('\n').map((l) => { const [name, kitchen, 
         renderDailyTracker();
         showToast(`${fresh.length} öğün eklendi.`, 'info');
       };
+    })();
+  </script>
+  <script>
+    (() => {
+      const DRINK = `<g class="m-drink"><path class="m-limb" d="M103 66 Q116 92 94 87"/><g transform="rotate(27 68 74)"><rect x="66" y="71" width="8" height="7" rx="2" fill="#2563EB"/><rect x="72" y="66" width="34" height="17" rx="7" fill="#BAE6FD" stroke="#38BDF8" stroke-width="2"/><rect x="74" y="68" width="18" height="13" rx="4" fill="#38BDF8"/></g></g><path class="m-limb" d="M27 68 Q14 78 18 90"/>`;
+      const bell = (x) => `<path d="M${x - 11} 52 H${x + 11}" stroke="#94A3B8" stroke-width="4"/><rect x="${x - 16}" y="44" width="7" height="16" rx="2" fill="#8B5CF6"/><rect x="${x + 9}" y="44" width="7" height="16" rx="2" fill="#8B5CF6"/>`;
+      const LIFT = `<g class="m-lift-l"><path class="m-limb" d="M27 68 Q10 72 16 52"/>${bell(16)}</g><g class="m-lift-r"><path class="m-limb" d="M103 66 Q122 72 118 52"/>${bell(118)}</g>`;
+      const EAT = `<ellipse cx="24" cy="108" rx="22" ry="6" fill="#E2E8F0" stroke="#94A3B8"/><circle cx="18" cy="103" r="6" fill="#34D399"/><circle cx="28" cy="102" r="7" fill="#FBBF24"/><path class="m-limb" d="M27 68 Q14 84 24 92"/><g class="m-eat"><path class="m-limb" d="M103 66 Q112 92 92 86"/><path d="M92 86 L70 74" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/><circle cx="69" cy="73" r="5" fill="#FF6B8B"/></g>`;
+      const IDLE = `<path class="m-limb" d="M27 68 Q14 78 18 90"/><path class="m-limb m-wave" d="M103 66 Q120 60 118 46"/>`;
+      const PROPS = { drink: DRINK, lift: LIFT, eat: EAT, idle: IDLE };
+      let n = 0;
+      window.mascotSvg = (kind) => {
+        const g = `mg${n++}`;
+        return `<svg class="m-svg" viewBox="-6 0 146 138" aria-hidden="true">
+          <defs><linearGradient id="${g}" x1="40" x2="96" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#38BDF8"/><stop offset=".5" stop-color="#8B5CF6"/><stop offset="1" stop-color="#FF6B8B"/></linearGradient></defs>
+          <path class="m-limb" d="M50 96 L47 126 H38"/><path class="m-limb" d="M78 96 L82 126 H92"/>
+          <circle cx="65" cy="60" r="36" fill="#E0F2FE"/>
+          <path class="m-ring" d="M96 35 A40 40 0 1 0 96 85"/><path class="m-ring" d="M96 85 L112 103" style="stroke-width:13"/>
+          <circle cx="52" cy="53" r="5" fill="#1E2440"/><circle cx="78" cy="53" r="5" fill="#1E2440"/><circle cx="54" cy="51" r="1.6" fill="#fff"/><circle cx="80" cy="51" r="1.6" fill="#fff"/>
+          <circle cx="43" cy="66" r="4.5" fill="#FF6B8B" opacity=".45"/><circle cx="87" cy="66" r="4.5" fill="#FF6B8B" opacity=".45"/>
+          <path d="M57 69 Q65 79 73 69" fill="#1E2440"/>
+          <text x="65" y="42" text-anchor="middle" font-size="16" font-weight="900" font-family="Arial" fill="url(#${g})">iq</text>
+          ${PROPS[kind] || IDLE}</svg>`;
+      };
+      document.querySelectorAll('[data-mascot]').forEach((el) => { el.innerHTML = window.mascotSvg(el.dataset.mascot); });
     })();
   </script>
 </body>
