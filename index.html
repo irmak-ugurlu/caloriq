@@ -3213,6 +3213,14 @@
       const KEYS = ['name','serving_size_g','calories','protein_g','fat_total_g','carbohydrates_total_g','fiber_g','sugar_g'];
       // Yaklaşık el ölçüleri: [ad kalıbı, 1 birimin gramı, birim]
       const HANDS = [
+        [/çorba|soup/, 250, 'kase'],
+        [/salata|salad/, 150, 'kase'],
+        [/yumurta|egg(?!plant)/, 50, 'adet'],
+        [/ekmek|bread|toast/, 30, 'dilim'],
+        [/muz|banana/, 118, 'adet'],
+        [/elma|apple|armut|portakal|orange/, 160, 'adet'],
+        [/avokado|avocado/, 150, 'adet'],
+        [/lahmacun/, 130, 'adet'],
         [/yağ|oil|butter|tereyağ/, 14, 'başparmak kadar (yemek kaşığı)'],
         [/badem|ceviz|fındık|fıstık|almond|walnut|nut/, 30, 'küçük avuç'],
         [/tavuk|(^| )et( |$)|köfte|kıyma|balık|somon|hindi|chicken|beef|salmon|fish/, 100, 'avuç içi'],
@@ -3220,6 +3228,9 @@
         [/süt|ayran|kahve|çay|yoğurt|milk|yogurt/, 200, 'su bardağı'],
         [/peynir|kaşar|cheese/, 30, 'iki parmak'],
       ];
+      const TR_NAMES = { 'lentil soup': 'mercimek çorbası', 'eggs': 'yumurta', 'egg': 'yumurta', 'chicken breast': 'tavuk göğsü', 'chicken': 'tavuk',
+        'rice': 'pirinç pilavı', 'banana': 'muz', 'apple': 'elma', 'avocado': 'avokado', 'yogurt': 'yoğurt', 'milk': 'süt', 'bread': 'ekmek',
+        'whole wheat toast': 'tam buğday tost', 'salmon': 'somon', 'coffee': 'kahve', 'oatmeal': 'yulaf', 'pasta': 'makarna', 'salad': 'salata' };
       function hands() {
         $('handList').textContent = appState.baseItems.length ? '' : 'Önce bir öğün analiz et.';
         for (const item of appState.baseItems) {
@@ -3227,7 +3238,8 @@
           const [, unit, label] = HANDS.find(([re]) => re.test(String(item.name).toLowerCase())) || [null, 150, 'yumruk'];
           const row = document.createElement('div');
           row.className = 'clay-subtile p-3 rounded-2xl text-sm font-bold text-ink';
-          row.textContent = `${item.name}: ${Math.round(grams)} g ≈ ${Math.max(0.5, Math.round(grams / unit * 2) / 2)} ${label}`;
+          const amount = String(Math.max(0.5, Math.round(grams / unit * 2) / 2)).replace('.5', ',5').replace(/^0,5$/, 'yarım').replace(/^1,5$/, 'bir buçuk');
+          row.textContent = `${TR_NAMES[String(item.name).toLowerCase()] || item.name}: yaklaşık ${amount} ${label} (${Math.round(grams)} g)`;
           $('handList').appendChild(row);
         }
       }
