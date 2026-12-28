@@ -318,6 +318,13 @@
 
     button[onclick="openApiModal()"], section:has(> button[onclick="toggleDevInspector()"]) { display: none !important; }
 
+    header { position: sticky !important; top: 0; }
+    .topnav { display: flex; gap: 8px; overflow-x: auto; max-width: 80rem; margin: 8px auto 0; padding: 4px 2px 8px; }
+    .topnav a { flex: none; padding: 8px 14px; border-radius: 9999px; font-size: 13px; font-weight: 800; white-space: nowrap; }
+    main > section, #about { scroll-margin-top: 170px; }
+    #about, body.on-about main { display: none !important; }
+    body.on-about #about { display: block !important; }
+
     .theme-toggle {
       position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 40;
       width: 52px; height: 52px; border-radius: 9999px; font-size: 22px;
@@ -326,7 +333,8 @@
 
     /* ===== Mobil ===== */
     @media (max-width: 640px) {
-      header { position: static !important; padding: 8px 10px 0 !important; }
+      header { padding: 8px 10px 0 !important; }
+      main > section, #about { scroll-margin-top: 70px; }
       header > div { padding: 10px 12px !important; border-radius: 20px !important; gap: 8px !important; }
       input { font-size: 16px !important; }
       main { padding-left: 10px !important; padding-right: 10px !important; padding-bottom: 80px !important; }
@@ -577,6 +585,7 @@
         </button>
       </div>
     </div>
+  <nav class="topnav"><a href="#analiz" class="clay-btn-pill-white">🔍 Analiz</a><a href="#sonuc" class="clay-btn-pill-white">📊 Sonuç</a><a href="#takip" class="clay-btn-pill-white">📅 Takip</a><a href="#scale" class="clay-btn-pill-white">⚖️ Terazi</a><a href="#student" class="clay-btn-pill-white">🎓 Öğrenci</a><a href="#fridge" class="clay-btn-pill-white">🧊 Evde Ne Var</a><a href="#share" class="clay-btn-pill-white">📱 Porsiyon & QR</a><a href="#about" class="clay-btn-pill-white">ℹ️ Hakkında</a></nav>
   </header>
 
   <!-- ===================================================================== -->
@@ -585,7 +594,7 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-7">
 
     <!-- 1. HERO DOĞAL DİL ÖĞÜN ARAMA KAPSÜLÜ -->
-    <section class="clay-card p-6 sm:p-7">
+    <section id="analiz" class="clay-card p-6 sm:p-7">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div class="flex items-center gap-2.5">
           <span class="w-8 h-8 rounded-2xl bg-gradient-to-br from-[#FF6B8B] to-[#FF8E72] text-white flex items-center justify-center text-base shadow-sm">
@@ -723,7 +732,7 @@
     </section>
 
     <!-- 2. ÜST BENTO SATIRI (3 SÜTUNLU 3D KARTLAR) -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+    <section id="sonuc" class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
 
       <!-- KART 1: TABAK (ÖĞÜN İÇERİĞİ) -->
       <div class="clay-card clay-card-hover p-6 flex flex-col justify-between">
@@ -958,7 +967,7 @@
     </section>
 
     <!-- 3. ORTA BENTO SATIRI (2 SÜTUNLU 3D KARTLAR: MİKRO BESİNLER + KALORİ TAKİP & GRAFİK) -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <section id="takip" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
       <!-- SOL (5/12): MİKRO BESİN & DETAY PANELİ (6 MINI 3D KARO) -->
       <div class="lg:col-span-5 clay-card p-6">
@@ -1324,6 +1333,7 @@
         <h2 class="font-display text-2xl font-black text-ink">👩‍💻 Hakkında</h2>
         <p class="text-mutedInk mt-2 mb-4">Ben Irmak, arka yüz yazılım geliştirme bölümü 2. sınıf öğrencisiyim. Caloriq'i yapay zeka destekli kodlama dersi için geliştirdim.</p>
         <a href="https://github.com/irmak-ugurlu" target="_blank" rel="noopener" class="clay-btn clay-btn-violet inline-block px-5 py-3 rounded-2xl">GitHub Hesabım ↗</a>
+        <p class="text-sm text-mutedInk my-3">İletişim ve sorular için: <a class="font-bold underline" href="mailto:irmakugurlu@anadolu.edu.tr">irmakugurlu@anadolu.edu.tr</a></p>
         <a href="caloriq-sunum.pptx" download class="clay-btn clay-btn-mint inline-block px-5 py-3 rounded-2xl">📽️ PowerPoint Sunumu İndir</a>
       </div>
       <div>
@@ -1343,10 +1353,7 @@
   </section>
 
 <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-8 pt-2">
-    <div class="clay-card px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-mutedInk" style="border-radius: 22px;">
-      <p><strong class="font-display font-black text-ink">Caloriq</strong> — 3D Playful &amp; Soft-Plastic Nutrition Studio • USDA FoodData Central API</p>
-      <p>Besin değerleri bilgilendirme amaçlıdır.</p>
-    </div>
+    <p style="text-align:center;font-weight:800">Irmak Uğurlu</p>
   </footer>
 
   <!-- ===================================================================== -->
@@ -2929,7 +2936,6 @@
       });
     })();
   </script>
-  <a href="#about" class="clay-card" style="position:fixed;left:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:40;padding:10px 16px;border-radius:9999px;font-weight:800;font-size:13px">ℹ️ Hakkında</a>
   <button type="button" id="authBtn" class="clay-card" style="position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;padding:12px 18px;border-radius:9999px;font-weight:800;font-size:14px">👤 Giriş Yap</button>
   <div id="authModal" class="hidden" style="position:fixed;inset:0;z-index:60;background:rgba(20,24,45,.55);display:flex;align-items:center;justify-content:center;padding:16px">
     <form id="authForm" class="clay-modal-box p-6 w-full max-w-sm flex flex-col gap-3">
@@ -3251,6 +3257,24 @@
         renderAllVisuals();
         showToast('Paylaşılan tabak açıldı.', 'info');
       });
+    })();
+  </script>
+  <script>
+    (() => {
+      const view = () => {
+        const about = location.hash === '#about';
+        document.body.classList.toggle('on-about', about);
+        const target = location.hash.length > 1 && !location.hash.startsWith('#t=') && document.getElementById(location.hash.slice(1));
+        if (about) window.scrollTo(0, 0); else if (target) target.scrollIntoView();
+      };
+      // Telefonda başlık kayıp gider, yalnızca menü üstte sabit kalır
+      const header = document.querySelector('header'), nav = document.querySelector('.topnav');
+      const stick = () => { header.style.top = matchMedia('(max-width: 640px)').matches ? `${4 - nav.offsetTop}px` : '0px'; };
+      window.addEventListener('resize', stick);
+      window.addEventListener('load', stick);
+      stick();
+      window.addEventListener('hashchange', view);
+      view();
     })();
   </script>
 </body>
