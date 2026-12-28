@@ -1320,6 +1320,11 @@
     <section id="share" class="clay-card p-5 sm:p-7" style="border-radius:26px">
       <h2 class="font-display text-xl font-black text-ink">✋ Tartısız Porsiyon</h2>
       <div id="handList" class="flex flex-col gap-2 mt-3"></div>
+      <form id="msForm" class="flex flex-col sm:flex-row gap-2 mt-4">
+        <input id="msInput" required placeholder="Ölçü ara: pirinç, 150g yoğurt, 2 çay bardağı süt" class="clay-recessed flex-1 min-w-0 px-3 py-2 rounded-2xl text-ink outline-none">
+        <button class="clay-btn clay-btn-mint px-5 py-2 rounded-full">Ölç</button>
+      </form>
+      <div id="msOut" class="flex flex-col gap-2 mt-3"></div>
       <h2 class="font-display text-xl font-black text-ink mt-6">📱 QR ile Tabak Paylaş</h2>
       <button type="button" id="qrBtn" class="clay-btn clay-btn-violet px-5 py-2 rounded-full mt-3">QR Oluştur</button>
       <div id="qrBox" class="mt-4" style="display:none;background:#fff;padding:14px;border-radius:18px;width:max-content;max-width:100%"></div>
@@ -1684,7 +1689,7 @@
       ['balık','fish cooked',150],['pizza','pizza cheese',107],['hamburger','hamburger bun plain',150],['dondurma','ice cream vanilla',65],
     ];
     const WORD_NUMS = { 'yarım': 0.5, 'half': 0.5, 'çeyrek': 0.25, 'quarter': 0.25, 'bir': 1, 'iki': 2, 'üç': 3, 'dört': 4, 'beş': 5, 'a': 1, 'an': 1 };
-    const UNIT_G = { 'kg': 1000, 'gram': 1, 'gr': 1, 'g': 1, 'ml': 1, 'oz': 28.35, 'su bardağı': 200, 'bardak': 200, 'cups': 180, 'cup': 180, 'kase': 240, 'bowl': 240,
+    const UNIT_G = { 'kg': 1000, 'gram': 1, 'gr': 1, 'g': 1, 'ml': 1, 'oz': 28.35, 'su bardağı': 200, 'çay bardağı': 100, 'fincan': 70, 'kepçe': 120, 'avuç': 30, 'bardak': 200, 'cups': 180, 'cup': 180, 'kase': 240, 'bowl': 240,
       'yemek kaşığı': 14, 'tatlı kaşığı': 10, 'çay kaşığı': 5, 'tbsp': 14, 'tsp': 5, 'adet': 0, 'tane': 0, 'dilim': 0, 'slices': 0, 'slice': 0 };
 
     function parseMeal(text) {
@@ -3326,6 +3331,54 @@
         draw();
       }; });
       draw();
+    })();
+  </script>
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const CUPS = [['su bardağı', 200], ['çay bardağı', 100], ['fincan', 70], ['yemek kaşığı', 15], ['tatlı kaşığı', 10], ['çay kaşığı', 5]];
+      // [kalıp, 1 ml kaç gram (yaklaşık)] — ölçekle ölçülenler
+      const DENSITY = [
+        [/yağ/, 0.92], [/bal|pekmez|reçel/, 1.4], [/süt|ayran|su$|çorba|kahve|çay/, 1], [/yoğurt/, 1.05],
+        [/un$/, 0.6], [/toz şeker|şeker/, 0.85], [/pirinç|bulgur|mercimek|nohut|fasulye/, 0.85], [/yulaf/, 0.4], [/pilav|makarna/, 0.75],
+        [/fındık|fıstık|badem|ceviz/, 0.6], [/tuz/, 1.2],
+      ];
+      // Kapla ölçülmeyenler: [kalıp, 1 birimin gramı, birim]
+      const PIECES = [
+        [/yumurta/, 50, 'adet'], [/ekmek/, 30, 'dilim'], [/tavuk|köfte|kıyma|balık|somon|hindi|(^| )et($| )/, 100, 'avuç içi'],
+        [/peynir|kaşar/, 30, 'iki parmak'], [/muz/, 118, 'adet'], [/elma|armut|portakal/, 160, 'adet'], [/domates/, 120, 'adet'], [/patates/, 170, 'adet'],
+      ];
+      const half = (v) => (v < 0.25 ? 'çeyrekten az' : String(Math.round(v * 4) / 4).replace('.', ','));
+      $('msForm').onsubmit = (e) => {
+        e.preventDefault();
+        $('msOut').textContent = '';
+        for (const raw of $('msInput').value.toLocaleLowerCase('tr').split(/,(?!\d)/).map((x) => x.trim()).filter(Boolean)) {
+          let name = raw, grams = null;
+          const unit = CUPS.map(([u]) => u).concat(['kg', 'gram', 'gr', 'g', 'ml']).find((u) => new RegExp(`\\d\\s*${u}($| )`).test(raw));
+          const num = raw.match(/\d+([.,]\d+)?/);
+          const qty = num ? parseFloat(num[0].replace(',', '.')) : null;
+          if (num) name = raw.replace(num[0], '').trim();
+          if (unit) name = name.replace(new RegExp(`^${unit}($| )`), '').trim();
+          const d = DENSITY.find(([re]) => re.test(name));
+          const piece = PIECES.find(([re]) => re.test(name));
+          const cup = CUPS.find(([u]) => u === unit);
+          if (cup) grams = qty * cup[1] * (d ? d[1] : 1);
+          else if (unit) grams = qty * (unit === 'kg' ? 1000 : unit === 'ml' && d ? d[1] : 1);
+          let text;
+          if (!d && !piece) text = `${name || raw}: bu besinin ölçüsü listemde yok.`;
+          else if (grams === null) {
+            text = piece ? `${name}: ${qty || 1} ${piece[2]} ≈ ${Math.round((qty || 1) * piece[1])} g`
+              : `${name}: ${CUPS.map(([u, ml]) => `1 ${u} ≈ ${Math.round(ml * d[1])} g`).join(' · ')}`;
+          } else {
+            text = piece ? `${name}: ${Math.round(grams)} g ≈ ${half(grams / piece[1])} ${piece[2]}`
+              : `${name}: ${Math.round(grams)} g ≈ ${half(grams / (200 * d[1]))} su bardağı = ${half(grams / (100 * d[1]))} çay bardağı = ${half(grams / (15 * d[1]))} yemek kaşığı`;
+          }
+          const row = document.createElement('div');
+          row.className = 'clay-subtile p-3 rounded-2xl text-sm font-bold text-ink';
+          row.textContent = text;
+          $('msOut').appendChild(row);
+        }
+      };
     })();
   </script>
 </body>
