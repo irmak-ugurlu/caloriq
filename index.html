@@ -329,6 +329,12 @@
     .logo-dark, html.dark .logo-light { display: none; }
     html.dark .logo-dark { display: block; }
 
+    .water-glass { position: relative; width: 170px; height: 170px; margin: 16px auto 10px; border-radius: 50%; overflow: hidden; border: 6px solid #93C5FD; background: rgba(147,197,253,.15); box-shadow: 0 12px 24px rgba(59,130,246,.25), inset 4px 4px 12px rgba(0,0,0,.08); }
+    .water-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: linear-gradient(180deg,#38BDF8,#2563EB); transition: height .9s ease; }
+    .water-fill svg { position: absolute; left: 0; bottom: calc(100% - 1px); width: 200%; height: 14px; fill: #38BDF8; animation: wave 2.4s linear infinite; }
+    @keyframes wave { to { transform: translateX(-50%); } }
+    .water-glass b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 30px; color: #1E2440; text-shadow: 0 0 8px #fff, 0 0 4px #fff; }
+
     .theme-toggle {
       position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 40;
       width: 52px; height: 52px; border-radius: 9999px; font-size: 22px;
@@ -521,9 +527,6 @@
             <span class="font-display text-2xl font-black tracking-tight text-ink leading-none">
               Calor<span class="bg-gradient-to-r from-[#38BDF8] via-[#8B5CF6] to-[#FF6B8B] bg-clip-text text-transparent">iq</span>
             </span>
-            <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold uppercase tracking-wider bg-[#EEF2FF] text-violetIQ">
-              3D Studio
-            </span>
           </div>
           <p class="text-[11px] font-semibold text-mutedInk mt-0.5 hidden sm:block">Akıllı Besin Analizi</p>
         </div>
@@ -554,7 +557,7 @@
         </button>
       </div>
     </div>
-  <nav class="topnav"><a href="#analiz" class="clay-btn-pill-white">🔍 Analiz</a><a href="#foto" class="clay-btn-pill-white">📷 Fotoğraf</a><a href="#sonuc" class="clay-btn-pill-white">📊 Sonuç</a><a href="#takip" class="clay-btn-pill-white">📅 Takip</a><a href="#scale" class="clay-btn-pill-white">⚖️ Terazi</a><a href="#student" class="clay-btn-pill-white">🎓 Öğrenci</a><a href="#fridge" class="clay-btn-pill-white">🧊 Evde Ne Var</a><a href="#share" class="clay-btn-pill-white">📱 Porsiyon & QR</a><a href="#saglik" class="clay-btn-pill-white">💧 Su & VKİ</a><a href="#about" class="clay-btn-pill-white">ℹ️ Hakkında</a></nav>
+  <nav class="topnav"><a href="#analiz" class="clay-btn-pill-white">🔍 Analiz</a><a href="#foto" class="clay-btn-pill-white">📷 Fotoğraf</a><a href="#sonuc" class="clay-btn-pill-white">📊 Sonuç</a><a href="#takip" class="clay-btn-pill-white">📅 Takip</a><a href="#scale" class="clay-btn-pill-white">⚖️ Terazi</a><a href="#student" class="clay-btn-pill-white">🎓 Öğrenci</a><a href="#fridge" class="clay-btn-pill-white">🧊 Evde Ne Var</a><a href="#share" class="clay-btn-pill-white">✋ Porsiyon</a><a href="#qr" class="clay-btn-pill-white">📱 QR Paylaş</a><a href="#vki" class="clay-btn-pill-white">📏 VKİ & İhtiyaç</a><a href="#su" class="clay-btn-pill-white">💧 Su</a><a href="#about" class="clay-btn-pill-white">ℹ️ Hakkında</a></nav>
   </header>
 
   <!-- ===================================================================== -->
@@ -652,28 +655,28 @@
           <span class="text-xs font-extrabold text-mutedInk mr-1">Hızlı Seçim:</span>
           <button
             type="button"
-            onclick="applyPreset('2 eggs, 1 slice whole wheat toast, half avocado and coffee')"
+            onclick="applyPreset('2 yumurta, 1 dilim tam buğday ekmeği, yarım avokado, kahve')"
             class="clay-btn clay-btn-pill-white px-3.5 py-1.5 rounded-full text-xs font-extrabold text-ink inline-flex items-center gap-1.5"
           >
             <span>🍳</span> Kahvaltı
           </button>
           <button
             type="button"
-            onclick="applyPreset('200g chicken breast, 150g white rice and 100g steamed broccoli')"
+            onclick="applyPreset('150g tavuk göğsü, 1 su bardağı pirinç, brokoli')"
             class="clay-btn clay-btn-pill-white px-3.5 py-1.5 rounded-full text-xs font-extrabold text-ink inline-flex items-center gap-1.5"
           >
             <span>💪</span> Sporcu Öğünü
           </button>
           <button
             type="button"
-            onclick="applyPreset('180g grilled salmon, 150g sweet potato and 100g mixed green salad')"
+            onclick="applyPreset('150g somon, 1 patates, salata')"
             class="clay-btn clay-btn-pill-white px-3.5 py-1.5 rounded-full text-xs font-extrabold text-ink inline-flex items-center gap-1.5"
           >
             <span>🐟</span> Akşam Yemeği
           </button>
           <button
             type="button"
-            onclick="applyPreset('150g greek yogurt, 1 medium banana, 20g almonds and 10g honey')"
+            onclick="applyPreset('1 muz, 1 elma, 30g badem')"
             class="clay-btn clay-btn-pill-white px-3.5 py-1.5 rounded-full text-xs font-extrabold text-ink inline-flex items-center gap-1.5"
           >
             <span>🍌</span> Ara Öğün
@@ -708,6 +711,10 @@
         <input id="phPlate" type="number" min="10" max="50" placeholder="Tabak çapı cm (isteğe bağlı)" class="clay-recessed sm:w-60 px-3 py-2 rounded-2xl text-ink outline-none">
       </div>
       <p class="text-xs text-mutedInk mt-2">Fotoğraf Google Gemini’ye gönderilir; ücretsiz planda Google ürünlerini geliştirmek için kullanabilir. Yüz veya kişisel bilgi içeren fotoğraf yükleme.</p>
+      <div id="phConfirm" class="mt-3" style="display:none">
+        <img id="phPreview" alt="Seçilen fotoğraf" style="max-height:220px;border-radius:18px">
+        <div class="flex gap-2 mt-2"><button type="button" id="phGo" class="clay-btn clay-btn-mint px-5 py-2 rounded-full">🔎 Tanı</button><button type="button" id="phCancel" class="clay-btn-pill-white px-5 py-2 rounded-full">Vazgeç</button></div>
+      </div>
       <p id="phMsg" class="font-bold text-ink mt-2"></p>
       <div id="phList" class="flex flex-col gap-2 mt-2"></div>
       <button type="button" id="phOk" class="clay-btn clay-btn-violet px-5 py-2 rounded-full mt-3" style="display:none">Onayla ve Analiz Et</button>
@@ -1087,6 +1094,10 @@
           </div>
         </div>
 
+        <label class="flex flex-wrap items-center gap-2 mb-3 text-sm font-bold text-mutedInk">📅 Gün seç
+          <input id="trackDate" type="date" class="clay-recessed px-3 py-2 rounded-2xl text-ink outline-none"
+            onchange="if (this.value) { const [y, m, d] = this.value.split('-').map(Number); pickDay(y, m - 1, d); }">
+        </label>
         <!-- Etkileşimli 3D Dikey Bar Grafiği + Kalan Kalori Özeti -->
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-stretch">
           <!-- 3D Dikey Bar Grafiği (7 sütun) -->
@@ -1126,7 +1137,7 @@
         <div>
           <div class="flex items-center justify-between mb-2.5">
             <div class="flex items-center gap-2">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-ink">Bugün Tüketilenler</h3>
+              <h3 id="logTitle" class="text-xs font-extrabold uppercase tracking-wider text-ink">Bugün Tüketilenler</h3>
               <span id="dailyLogBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-extrabold bg-[#EEF2FF] text-violetIQ">0</span>
             </div>
 
@@ -1259,6 +1270,9 @@
       <label class="flex items-center justify-center gap-2 mt-4 text-sm font-bold text-mutedInk">Öğün hedefin
         <input id="scaleGoal" type="number" min="1" max="300" inputmode="numeric" class="clay-recessed w-24 px-3 py-2 rounded-2xl text-center text-ink outline-none"> gram
       </label>
+      <details class="mt-3 text-sm"><summary class="cursor-pointer font-bold text-violetIQ">Protein ve lif hangi besinlerde var?</summary>
+        <div class="grid sm:grid-cols-2 gap-2 mt-2"><div class="clay-subtile p-3 rounded-2xl"><b class="text-ink">💪 Protein (100 g’da yaklaşık)</b><ul class="text-mutedInk mt-1"><li>Tavuk göğsü 31 g</li><li>Kırmızı et 26 g</li><li>Ton balığı 25 g</li><li>Kaşar peyniri 25 g</li><li>Yumurta 13 g</li><li>Mercimek / nohut (pişmiş) 9 g</li></ul></div><div class="clay-subtile p-3 rounded-2xl"><b class="text-ink">🌾 Lif (100 g’da yaklaşık)</b><ul class="text-mutedInk mt-1"><li>Badem 12 g</li><li>Yulaf 10 g</li><li>Mercimek / nohut (pişmiş) 8 g</li><li>Armut 3 g</li><li>Brokoli 3 g</li><li>Elma 2,4 g</li></ul></div></div>
+      </details>
       <div class="scale-stage">
         <div class="scale-post"></div>
         <div id="beam" class="scale-beam">
@@ -1306,26 +1320,45 @@
         <button class="clay-btn clay-btn-mint px-5 py-2 rounded-full">Ölç</button>
       </form>
       <div id="msOut" class="flex flex-col gap-2 mt-3"></div>
-      <h2 class="font-display text-xl font-black text-ink mt-6">📱 QR ile Tabak Paylaş</h2>
+      </section>
+    <section id="qr" class="clay-card p-5 sm:p-7" style="border-radius:26px">
+      <h2 class="font-display text-xl font-black text-ink">📱 QR ile Tabak Paylaş</h2>
       <button type="button" id="qrBtn" class="clay-btn clay-btn-violet px-5 py-2 rounded-full mt-3">QR Oluştur</button>
       <div id="qrBox" class="mt-4" style="display:none;background:#fff;padding:14px;border-radius:18px;width:max-content;max-width:100%"></div>
     </section>
-    <section id="saglik" class="clay-card p-5 sm:p-7" style="border-radius:26px">
-      <h2 class="font-display text-xl font-black text-ink">💧 Su Takibi & VKİ</h2>
-      <div class="grid grid-cols-3 gap-2 mt-3 text-sm font-bold text-mutedInk">
+    <section id="vki" class="clay-card p-5 sm:p-7" style="border-radius:26px">
+      <h2 class="font-display text-xl font-black text-ink">📏 VKİ</h2>
+      <div class="grid grid-cols-2 gap-2 mt-3 text-sm font-bold text-mutedInk">
         <label>Kilo (kg)<input id="hKg" type="number" min="30" max="250" inputmode="decimal" class="clay-recessed w-full px-3 py-2 rounded-2xl text-ink outline-none mt-1"></label>
         <label>Boy (cm)<input id="hCm" type="number" min="120" max="230" inputmode="numeric" class="clay-recessed w-full px-3 py-2 rounded-2xl text-ink outline-none mt-1"></label>
-        <label>Spor (dk/gün)<input id="hSport" type="number" min="0" max="300" inputmode="numeric" class="clay-recessed w-full px-3 py-2 rounded-2xl text-ink outline-none mt-1"></label>
       </div>
       <p id="bmiOut" class="font-bold text-ink mt-3"></p>
-      <p id="waterOut" class="font-bold text-ink mt-3"></p>
-      <div style="height:16px;border-radius:12px;background:rgba(99,102,241,.18);overflow:hidden" class="mt-2"><div id="waterBar" style="height:100%;width:0;background:linear-gradient(90deg,#38BDF8,#6366F1);transition:width .5s"></div></div>
-      <div class="flex flex-wrap gap-2 mt-3">
+      <h2 class="font-display text-xl font-black text-ink mt-6">🏃 Spora Göre Günlük İhtiyaç</h2>
+      <div class="grid grid-cols-3 gap-2 mt-3 text-sm font-bold text-mutedInk">
+        <label>Spor (dk/gün)<input id="hSport" type="number" min="0" max="300" inputmode="numeric" class="clay-recessed w-full px-3 py-2 rounded-2xl text-ink outline-none mt-1"></label>
+        <label>Yaş<input id="hAge" type="number" min="18" max="100" inputmode="numeric" class="clay-recessed w-full px-3 py-2 rounded-2xl text-ink outline-none mt-1"></label>
+        <label>Cinsiyet<select id="hSex" class="clay-recessed w-full px-3 py-2 rounded-2xl text-ink outline-none mt-1"><option value="">Seç</option><option value="f">Kadın</option><option value="m">Erkek</option></select></label>
+      </div>
+      <div id="needOut" class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-3"></div>
+      <p class="text-xs text-mutedInk mt-3">Yetişkinler için kilonu koruyacak kaba tahmindir, tıbbi öneri değildir. VKİ kas ve yağ ayrımı yapmaz.</p>
+    </section>
+    <section id="su" class="clay-card p-5 sm:p-7" style="border-radius:26px">
+      <h2 class="font-display text-xl font-black text-ink">💧 Su Takibi</h2>
+      <div class="water-glass"><div id="waterFill" class="water-fill"><svg viewBox="0 0 400 20" preserveAspectRatio="none"><path d="M0 10 Q50 0 100 10 T200 10 T300 10 T400 10 V20 H0Z"/></svg></div><b id="waterPct">%0</b></div>
+      <p id="waterOut" class="font-bold text-ink text-center"></p>
+      <label class="flex flex-wrap items-center justify-center gap-2 mt-2 text-sm font-bold text-mutedInk">Hedefim (ml)
+        <input id="waterGoal" type="number" min="500" max="6000" step="100" inputmode="numeric" class="clay-recessed w-28 px-3 py-2 rounded-2xl text-ink text-center outline-none"></label>
+      <p id="waterTip" class="text-xs text-mutedInk text-center mt-1"></p>
+      <div class="flex flex-wrap justify-center gap-2 mt-3">
         <button type="button" data-ml="200" class="clay-btn clay-btn-violet px-4 py-2 rounded-full">+ Su bardağı (200 ml)</button>
         <button type="button" data-ml="500" class="clay-btn clay-btn-mint px-4 py-2 rounded-full">+ Şişe (500 ml)</button>
-        <button type="button" data-ml="-200" class="clay-btn-pill-white px-4 py-2 rounded-full">Geri al (200 ml)</button>
       </div>
-      <p class="text-xs text-mutedInk mt-3">Yetişkinler için kaba tahmindir, tıbbi öneri değildir. VKİ kas ve yağ ayrımı yapmaz. Hamilelik, böbrek veya kalp hastalığında su miktarını doktoruna danış.</p>
+      <div class="flex flex-wrap justify-center items-center gap-2 mt-3">
+        <input id="waterCustom" type="number" min="1" max="3000" value="200" inputmode="numeric" aria-label="Miktar (ml)" class="clay-recessed w-24 px-3 py-2 rounded-2xl text-ink text-center outline-none">
+        <button type="button" id="waterAdd" class="clay-btn-pill-white px-4 py-2 rounded-full">ml ekle</button>
+        <button type="button" id="waterSub" class="clay-btn-pill-white px-4 py-2 rounded-full">ml geri al</button>
+      </div>
+      <p class="text-xs text-mutedInk text-center mt-3">Hamilelik, böbrek veya kalp hastalığında su miktarını doktoruna danış.</p>
     </section>
   </main>
 
@@ -1674,7 +1707,7 @@
       'yemek kaşığı': 14, 'tatlı kaşığı': 10, 'çay kaşığı': 5, 'tbsp': 14, 'tsp': 5, 'adet': 0, 'tane': 0, 'dilim': 0, 'slices': 0, 'slice': 0 };
 
     function parseMeal(text) {
-      return text.replace(/İ/g, 'i').toLowerCase().replace(/(\d),(\d)/g, '$1.$2')
+      return text.replace(/İ/g, 'i').toLowerCase().replace(/lentil soup/g, 'mercimek çorbası').replace(/(\d),(\d)/g, '$1.$2')
         .split(/,|\+|\n|\s(?:ve|and)\s/).map((p) => p.trim()).filter(Boolean)
         .map((raw) => {
           let rest = ` ${raw.replace(/(\d)(\p{L})/gu, '$1 $2')} `;
@@ -1754,6 +1787,19 @@
       return item;
     }
 
+    const EN_TR = { 'lentil soup': 'mercimek çorbası', 'egg': 'yumurta', 'eggs': 'yumurta', 'boiled egg': 'haşlanmış yumurta', 'boiled eggs': 'haşlanmış yumurta',
+      'chicken': 'tavuk', 'chicken breast': 'tavuk göğsü', 'grilled chicken': 'ızgara tavuk', 'rice': 'pirinç pilavı', 'brown rice': 'esmer pirinç', 'banana': 'muz', 'bananas': 'muz',
+      'apple': 'elma', 'apples': 'elma', 'orange': 'portakal', 'avocado': 'avokado', 'yogurt': 'yoğurt', 'greek yogurt': 'süzme yoğurt', 'milk': 'süt', 'bread': 'ekmek',
+      'whole wheat toast': 'tam buğday tost ekmeği', 'whole wheat bread': 'tam buğday ekmeği', 'toast': 'tost ekmeği', 'salmon': 'somon', 'grilled salmon': 'ızgara somon', 'tuna': 'ton balığı',
+      'coffee': 'kahve', 'black coffee': 'sade kahve', 'tea': 'çay', 'oatmeal': 'yulaf lapası', 'oats': 'yulaf', 'pasta': 'makarna', 'salad': 'salata', 'green salad': 'yeşil salata',
+      'broccoli': 'brokoli', 'asparagus': 'kuşkonmaz', 'sweet potato': 'tatlı patates', 'potato': 'patates', 'tomato': 'domates', 'cucumber': 'salatalık', 'spinach': 'ıspanak',
+      'olive oil': 'zeytinyağı', 'butter': 'tereyağı', 'cheese': 'peynir', 'almonds': 'badem', 'walnuts': 'ceviz', 'peanut butter': 'fıstık ezmesi', 'honey': 'bal',
+      'protein shake': 'protein içeceği', 'whey protein': 'protein tozu', 'beef': 'dana eti', 'steak': 'biftek', 'quinoa': 'kinoa', 'blueberries': 'yaban mersini',
+      'strawberries': 'çilek', 'pizza': 'pizza', 'hamburger': 'hamburger', 'soup': 'çorba' };
+    function trName(name) {
+      return EN_TR[String(name).toLowerCase().trim()] || name;
+    }
+
     async function fetchUsda(text, key) {
       const items = [], unknown = [];
       let status = 200;
@@ -1785,12 +1831,14 @@
         }
         items.push(item);
       }
+      items.forEach((i) => { i.name = trName(i.name); });
       return { items, unknown, status };
     }
 
     function demoFromTurkish(text) {
       const parts = parseMeal(text);
       const result = simulateDemoResponse(parts.map((p) => `${p.grams}g ${p.query || p.name}`).join(', '));
+      result.items.forEach((i) => { i.name = trName(i.name); });
       return result;
     }
 
@@ -2550,7 +2598,7 @@
           carbohydrates_total_g: item.carbohydrates_total_g,
           fat_total_g: item.fat_total_g,
           time: timeStr,
-          date: dayKey(),
+          date: selKey(),
         });
       });
 
@@ -2574,7 +2622,7 @@
         btn.classList.remove('clay-btn-violet');
         btn.classList.add('clay-btn-mint');
         icon.textContent = '+';
-        text.textContent = 'Günlük Takibe Ekle';
+        renderDailyTracker();
       }, 1500);
 
       showToast(`${scaledItems.length} besin günlük takibe eklendi!`, 'success');
@@ -2598,11 +2646,11 @@
     }
 
     function confirmResetDay() {
-      appState.dailyLog = appState.dailyLog.filter((e) => e.date !== dayKey());
+      appState.dailyLog = appState.dailyLog.filter((e) => e.date !== selKey());
       persistDailyLog();
       cancelResetDay();
       renderDailyTracker();
-      showToast('Bugünün kalori kayıtları sıfırlandı.', 'info');
+      showToast('Seçili günün kayıtları sıfırlandı.', 'info');
     }
 
     function persistDailyLog() {
@@ -2640,7 +2688,7 @@
       const chartContainer = document.getElementById('weeklyBarChart');
       const dayNames = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
       // JS getDay(): 0 = Pazar, 1 = Pazartesi ... 6 = Cumartesi -> Pazartesi=0 indekse çevir
-      const jsDay = new Date().getDay();
+      const jsDay = selDate().getDay();
       const todayIdx = jsDay === 0 ? 6 : jsDay - 1;
 
       // Önceki günler için referans oranlar, bugün için gerçek kaydedilen kalori
@@ -2649,7 +2697,7 @@
       chartContainer.innerHTML = dayNames
         .map((day, idx) => {
           const isToday = idx === todayIdx;
-          const date = new Date();
+          const date = selDate();
           date.setDate(date.getDate() - todayIdx + idx);
           const kcal = Math.round(appState.dailyLog.filter((e) => e.date === dayKey(date)).reduce((sum, e) => sum + (Number(e.calories) || 0), 0));
           const heightPct = Math.max(kcal ? 14 : 0, Math.min(100, Math.round((kcal / maxScale) * 100)));
@@ -2661,8 +2709,9 @@
           return `
             <div
               class="flex-1 flex flex-col items-center gap-1.5 group cursor-pointer"
+              onclick="pickDay(${date.getFullYear()}, ${date.getMonth()}, ${date.getDate()})"
               onmouseenter="document.getElementById('selectedDayPreview').textContent='${day}: ${kcal} kcal'"
-              onmouseleave="document.getElementById('selectedDayPreview').textContent='Bugün: ${todayCalories} kcal'"
+              onmouseleave="document.getElementById('selectedDayPreview').textContent='Seçili: ${todayCalories} kcal'"
             >
               <div class="w-full max-w-[26px] h-24 clay-recessed p-0.5 flex items-end justify-center overflow-hidden">
                 <div
@@ -2679,12 +2728,29 @@
         })
         .join('');
 
-      document.getElementById('selectedDayPreview').textContent = `Bugün: ${todayCalories} kcal`;
+      document.getElementById('selectedDayPreview').textContent = `Seçili: ${todayCalories} kcal`;
+    }
+
+    function selDate() {
+      const [y, m, d] = (appState.selDay || dayKey()).split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function selKey() { return dayKey(selDate()); }
+    function pickDay(y, m, d) {
+      const key = dayKey(new Date(y, m, d));
+      appState.selDay = key === dayKey() ? null : key;
+      renderDailyTracker();
     }
 
     function renderDailyTracker() {
       const goal = appState.dailyGoal;
-      const todayLog = appState.dailyLog.filter((e) => e.date === dayKey());
+      const todayLog = appState.dailyLog.filter((e) => e.date === selKey());
+      const picker = document.getElementById('trackDate');
+      const isToday = selKey() === dayKey();
+      const dayLabel = isToday ? 'Bugün' : selDate().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+      picker.value = `${selDate().getFullYear()}-${String(selDate().getMonth() + 1).padStart(2, '0')}-${String(selDate().getDate()).padStart(2, '0')}`;
+      document.getElementById('logTitle').textContent = `${dayLabel} Tüketilenler`;
+      document.getElementById('addToDailyText').textContent = isToday ? 'Günlük Takibe Ekle' : `${dayLabel} gününe ekle`;
       document.getElementById('dailyGoalText').textContent = `${goal} kcal`;
 
       const totals = todayLog.reduce(
@@ -2701,7 +2767,8 @@
       const remaining = goal - calRounded;
 
       // Üst header rozeti
-      document.getElementById('headerGoalBadge').textContent = `${calRounded} / ${goal} kcal`;
+      const realToday = Math.round(appState.dailyLog.filter((e) => e.date === dayKey()).reduce((a, e) => a + (Number(e.calories) || 0), 0));
+      document.getElementById('headerGoalBadge').textContent = `${realToday} / ${goal} kcal`;
 
       // Kalan kalori & ilerleme çubuğu
       const remEl = document.getElementById('remainingCaloriesNum');
@@ -3228,9 +3295,6 @@
         [/süt|ayran|kahve|çay|yoğurt|milk|yogurt/, 200, 'su bardağı'],
         [/peynir|kaşar|cheese/, 30, 'dilim (kibrit kutusu kadar)'],
       ];
-      const TR_NAMES = { 'lentil soup': 'mercimek çorbası', 'eggs': 'yumurta', 'egg': 'yumurta', 'chicken breast': 'tavuk göğsü', 'chicken': 'tavuk',
-        'rice': 'pirinç pilavı', 'banana': 'muz', 'apple': 'elma', 'avocado': 'avokado', 'yogurt': 'yoğurt', 'milk': 'süt', 'bread': 'ekmek',
-        'whole wheat toast': 'tam buğday tost', 'salmon': 'somon', 'coffee': 'kahve', 'oatmeal': 'yulaf', 'pasta': 'makarna', 'salad': 'salata' };
       function hands() {
         $('handList').textContent = appState.baseItems.length ? '' : 'Önce bir öğün analiz et.';
         for (const item of appState.baseItems) {
@@ -3239,7 +3303,7 @@
           const row = document.createElement('div');
           row.className = 'clay-subtile p-3 rounded-2xl text-sm font-bold text-ink';
           const amount = String(Math.max(0.5, Math.round(grams / unit * 2) / 2)).replace('.5', ',5').replace(/^0,5$/, 'yarım').replace(/^1,5$/, 'bir buçuk');
-          row.textContent = `${TR_NAMES[String(item.name).toLowerCase()] || item.name}: yaklaşık ${amount} ${label} (${Math.round(grams)} g)`;
+          row.textContent = `${trName(item.name)}: yaklaşık ${amount} ${label} (${Math.round(grams)} g)`;
           $('handList').appendChild(row);
         }
       }
@@ -3295,34 +3359,51 @@
   <script>
     (() => {
       const $ = (id) => document.getElementById(id);
-      const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (_) { return d; } };
+      const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (_) { return {}; } };
       const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
-      const body = read('caloriq_body', {});
-      let water = read('caloriq_water', {});
-      const fields = { hKg: 'kg', hCm: 'cm', hSport: 'sport' };
+      const body = read('caloriq_body');
+      let water = read('caloriq_water');
+      const fields = { hKg: 'kg', hCm: 'cm', hSport: 'sport', hAge: 'age', hSex: 'sex', waterGoal: 'water' };
+      let goal = 2000;
       function draw() {
-        const kg = Number(body.kg) || 0, cm = Number(body.cm) || 0, sport = Number(body.sport) || 0;
-        if (water.day !== dayKey()) water = { day: dayKey(), ml: 0 };
-        if (kg >= 30 && cm >= 120) {
+        const kg = Number(body.kg) || 0, cm = Number(body.cm) || 0, sport = Number(body.sport) || 0, age = Number(body.age) || 0;
+        const ok = kg >= 30 && cm >= 120;
+        if (ok) {
           const bmi = kg / (cm / 100) ** 2;
-          const label = bmi < 18.5 ? 'zayıf' : bmi < 25 ? 'normal' : bmi < 30 ? 'fazla kilolu' : 'obezite';
-          $('bmiOut').textContent = `VKİ: ${bmi.toFixed(1)} (${label} aralığı)`;
+          $('bmiOut').textContent = `VKİ: ${bmi.toFixed(1)} (${bmi < 18.5 ? 'zayıf' : bmi < 25 ? 'normal' : bmi < 30 ? 'fazla kilolu' : 'obezite'} aralığı)`;
         } else $('bmiOut').textContent = 'VKİ için kilo ve boyunu yaz.';
-        // Kabaca kilo başına 33 ml, her 30 dk spor için 350 ml ek
-        const goal = kg >= 30 ? Math.round((kg * 33 + sport / 30 * 350) / 100) * 100 : 2000;
+        $('needOut').textContent = '';
+        if (ok && age >= 18 && body.sex) {
+          const level = sport <= 0 ? 0 : sport < 30 ? 1 : sport < 60 ? 2 : 3;
+          const kcal = Math.round((10 * kg + 6.25 * cm - 5 * age + (body.sex === 'm' ? 5 : -161)) * [1.2, 1.375, 1.55, 1.725][level] / 10) * 10;
+          const protein = Math.round(kg * [0.8, 1, 1.2, 1.6][level]), fat = Math.round(kcal * 0.3 / 9);
+          const rows = [['Kalori', `${kcal} kcal`], ['Protein', `${protein} g`], ['Karbonhidrat', `${Math.round((kcal - protein * 4 - fat * 9) / 4)} g`], ['Yağ', `${fat} g`], ['Lif', `${Math.round(kcal / 1000 * 14)} g`]];
+          for (const [label, value] of rows) {
+            const box = document.createElement('div');
+            box.className = 'clay-subtile p-3 rounded-2xl text-center text-sm text-mutedInk';
+            const b = document.createElement('b'); b.className = 'block text-ink text-base'; b.textContent = value;
+            box.append(label, b);
+            $('needOut').appendChild(box);
+          }
+        } else $('needOut').textContent = 'Kilo, boy, yaş (18+) ve cinsiyetini yaz.';
+        if (water.day !== dayKey()) water = { day: dayKey(), ml: 0 };
+        const suggested = kg >= 30 ? Math.round((kg * 33 + sport / 30 * 350) / 100) * 100 : 2000;
+        goal = Number(body.water) >= 500 ? Number(body.water) : suggested;
+        $('waterGoal').placeholder = suggested;
+        $('waterTip').textContent = `Önerimiz: ${suggested} ml${kg >= 30 ? ' (kilo ve spora göre)' : ' (kilonu yazarsan sana göre hesaplarız)'}. Kutu boşsa öneri kullanılır.`;
+        const pct = Math.round(water.ml / goal * 100);
+        $('waterFill').style.height = `${Math.min(100, pct)}%`;
+        $('waterPct').textContent = `%${pct}`;
         $('waterOut').textContent = `Bugün: ${(water.ml / 1000).toFixed(1)} L / ${(goal / 1000).toFixed(1)} L ${water.ml >= goal ? '🎉' : ''}`;
-        $('waterBar').style.width = `${Math.min(100, water.ml / goal * 100)}%`;
       }
       for (const [id, key] of Object.entries(fields)) {
         $(id).value = body[key] || '';
         $(id).oninput = () => { body[key] = $(id).value; save('caloriq_body', body); draw(); };
       }
-      document.querySelectorAll('#saglik [data-ml]').forEach((b) => { b.onclick = () => {
-        draw();
-        water.ml = Math.max(0, water.ml + Number(b.dataset.ml));
-        save('caloriq_water', water);
-        draw();
-      }; });
+      const drink = (ml) => { draw(); water.ml = Math.max(0, water.ml + ml); save('caloriq_water', water); draw(); };
+      document.querySelectorAll('#su [data-ml]').forEach((b) => { b.onclick = () => drink(Number(b.dataset.ml)); });
+      $('waterAdd').onclick = () => drink(Math.abs(Number($('waterCustom').value)) || 0);
+      $('waterSub').onclick = () => drink(-(Math.abs(Number($('waterCustom').value)) || 0));
       draw();
     })();
   </script>
@@ -3518,10 +3599,19 @@ Muzlu dondurma|Dünya|muz,kakao`.split('\n').map((l) => { const [name, kitchen, 
   <script>
     (() => {
       const $ = (id) => document.getElementById(id);
-      $('phFile').onchange = async () => {
+      const reset = () => { $('phConfirm').style.display = 'none'; $('phFile').value = ''; };
+      $('phFile').onchange = () => {
+        const chosen = $('phFile').files[0];
+        if (!chosen) return;
+        $('phList').textContent = ''; $('phOk').style.display = 'none'; $('phMsg').textContent = 'Doğru fotoğrafsa “Tanı”ya bas.';
+        $('phPreview').src = URL.createObjectURL(chosen);
+        $('phConfirm').style.display = '';
+      };
+      $('phCancel').onclick = () => { reset(); $('phMsg').textContent = ''; };
+      $('phGo').onclick = async () => {
         const file = $('phFile').files[0];
         if (!file) return;
-        $('phList').textContent = ''; $('phOk').style.display = 'none';
+        $('phGo').disabled = true;
         $('phMsg').textContent = 'Fotoğrafa bakıyorum...';
         try {
           const img = await createImageBitmap(file);
@@ -3548,8 +3638,9 @@ Muzlu dondurma|Dünya|muz,kakao`.split('\n').map((l) => { const [name, kitchen, 
           }
           $('phMsg').textContent = 'Tahminim bu. Yanlışsa düzelt, gramı 0 yaparsan o besin eklenmez.';
           $('phOk').style.display = '';
+          $('phConfirm').style.display = 'none';
         } catch (err) { $('phMsg').textContent = `Olmadı: ${err.message}`; }
-        finally { $('phFile').value = ''; }
+        finally { $('phGo').disabled = false; }
       };
       $('phOk').onclick = () => {
         const text = [...$('phList').children].map((row) => {
@@ -3580,20 +3671,20 @@ Muzlu dondurma|Dünya|muz,kakao`.split('\n').map((l) => { const [name, kitchen, 
       const btn = document.createElement('button');
       btn.type = 'button'; btn.id = 'repeatBtn';
       btn.className = 'clay-btn clay-btn-mint px-5 py-3 rounded-2xl lg:col-span-12';
-      btn.textContent = '🔁 Dünkü öğünleri bugüne ekle';
+      btn.textContent = '🔁 Önceki günün öğünlerini kopyala';
       sec.prepend(btn);
       btn.onclick = () => {
-        const d = new Date(); d.setDate(d.getDate() - 1);
+        const d = selDate(); d.setDate(d.getDate() - 1);
         const old = appState.dailyLog.filter((e) => e.date === dayKey(d));
-        if (!old.length) { showToast('Dün için kayıt yok.', 'warning'); return; }
-        const today = dayKey();
+        if (!old.length) { showToast('Önceki gün için kayıt yok.', 'warning'); return; }
+        const today = selKey();
         // aynı kayıt iki kez eklenmesin
         const fresh = old.filter((e) => !appState.dailyLog.some((t) => t.date === today && t.from === e.id));
-        if (!fresh.length) { showToast('Dünkü öğünler zaten eklendi.', 'info'); return; }
+        if (!fresh.length) { showToast('Bu öğünler zaten eklendi.', 'info'); return; }
         appState.dailyLog.unshift(...fresh.map((e, i) => ({ ...e, id: typeof e.id === 'number' ? Date.now() + i : `${Date.now()}-${i}`, from: e.id, date: today })));
         persistDailyLog();
         renderDailyTracker();
-        showToast(`${fresh.length} öğün bugüne eklendi.`, 'info');
+        showToast(`${fresh.length} öğün eklendi.`, 'info');
       };
     })();
   </script>
