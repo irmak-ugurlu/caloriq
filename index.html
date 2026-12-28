@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Caloriq — 3D Akıllı Besin &amp; Makro Stüdyosu</title>
+  <title>Caloriq — Akıllı Besin Analizi</title>
 
   <!-- Google Fonts: Nunito & Plus Jakarta Sans (Yumuşak Modern Başlıklar) + JetBrains Mono (Sayılar & JSON) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -316,6 +316,8 @@
     .mascot i { width: 22px; height: 11px; border-radius: 0 0 22px 22px; background: #1E2440; }
     .mascot.happy { background: linear-gradient(145deg,#A7F3D0,#34D399); }
 
+    button[onclick="openApiModal()"], section:has(> button[onclick="toggleDevInspector()"]) { display: none !important; }
+
     .theme-toggle {
       position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 40;
       width: 52px; height: 52px; border-radius: 9999px; font-size: 22px;
@@ -546,7 +548,7 @@
               3D Studio
             </span>
           </div>
-          <p class="text-[11px] font-semibold text-mutedInk mt-0.5 hidden sm:block">Akıllı Besin &amp; Makro Analizi</p>
+          <p class="text-[11px] font-semibold text-mutedInk mt-0.5 hidden sm:block">Akıllı Besin Analizi</p>
         </div>
       </a>
 
@@ -2989,7 +2991,14 @@
         }
       });
 
-      $('authBtn').onclick = () => user ? db.auth.signOut() : $('authModal').classList.remove('hidden');
+      $('authBtn').onclick = async () => {
+        if (!user) { $('authModal').classList.remove('hidden'); return; }
+        $('authBtn').textContent = 'Çıkılıyor...';
+        // Sunucu cevap vermese de bu tarayıcıdaki oturumu ve günlüğü temizle
+        try { await Promise.race([db.auth.signOut({ scope: 'local' }), new Promise((r) => setTimeout(r, 4000))]); } catch (_) {}
+        Object.keys(localStorage).filter((k) => (k.startsWith('sb-') && k.includes('-auth-token')) || k === OWNER || k === STORAGE_KEYS.DAILY_LOG).forEach((k) => localStorage.removeItem(k));
+        location.reload();
+      };
       $('authClose').onclick = () => $('authModal').classList.add('hidden');
       $('authForm').onsubmit = async (e) => {
         e.preventDefault();
