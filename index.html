@@ -3562,5 +3562,28 @@ Muzlu dondurma|Dünya|muz,kakao`.split('\n').map((l) => { const [name, kitchen, 
       document.addEventListener('visibilitychange', () => { document.title = document.hidden ? '💧 Su içmeyi unutma!' : title; });
     })();
   </script>
+  <script>
+    (() => {
+      const sec = document.getElementById('takip');
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.id = 'repeatBtn';
+      btn.className = 'clay-btn clay-btn-mint px-5 py-3 rounded-2xl lg:col-span-12';
+      btn.textContent = '🔁 Dünkü öğünleri bugüne ekle';
+      sec.prepend(btn);
+      btn.onclick = () => {
+        const d = new Date(); d.setDate(d.getDate() - 1);
+        const old = appState.dailyLog.filter((e) => e.date === dayKey(d));
+        if (!old.length) { showToast('Dün için kayıt yok.', 'warning'); return; }
+        const today = dayKey();
+        // aynı kayıt iki kez eklenmesin
+        const fresh = old.filter((e) => !appState.dailyLog.some((t) => t.date === today && t.from === e.id));
+        if (!fresh.length) { showToast('Dünkü öğünler zaten eklendi.', 'info'); return; }
+        appState.dailyLog.unshift(...fresh.map((e, i) => ({ ...e, id: typeof e.id === 'number' ? Date.now() + i : `${Date.now()}-${i}`, from: e.id, date: today })));
+        persistDailyLog();
+        renderDailyTracker();
+        showToast(`${fresh.length} öğün bugüne eklendi.`, 'info');
+      };
+    })();
+  </script>
 </body>
 </html>
