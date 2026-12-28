@@ -1275,6 +1275,12 @@
           <div class="scale-pan right"><div class="pan-load">🎯<b id="goalVal">0 g</b><small>Hedef öğün</small></div></div>
         </div>
       </div>
+      <div class="clay-subtile p-4 rounded-2xl mb-4 flex flex-col sm:flex-row gap-2 sm:items-center">
+        <b class="text-ink text-sm">🔁 Eşitini Bul</b>
+        <input id="eqFrom" placeholder="150g tavuk" class="clay-recessed flex-1 min-w-0 px-3 py-2 rounded-2xl text-ink outline-none">
+        <input id="eqTo" placeholder="yoğurt" class="clay-recessed flex-1 min-w-0 px-3 py-2 rounded-2xl text-ink outline-none">
+        <button type="button" id="eqBtn" class="clay-btn clay-btn-violet px-4 py-2 rounded-full">Eşitle</button>
+      </div>
       <div class="flex items-start gap-3">
         <div id="mascot" class="mascot"><span>• •</span><i></i></div>
         <div class="flex-1"><p id="mascotSay" class="font-bold text-ink"></p><div id="tips" class="flex flex-wrap gap-2 mt-2"></div></div>
@@ -2921,6 +2927,8 @@
       let metric = 'protein_g';
       const $ = (id) => document.getElementById(id);
       function draw() {
+        document.querySelector('.scale-pan.left small').textContent = 'Tabağın';
+        document.querySelector('.scale-pan.right small').textContent = 'Hedef öğün';
         const items = appState.baseItems;
         const mine = items.reduce((t, i) => t + (Number(i[metric]) || 0), 0) * appState.portionMultiplier;
         let saved = 0;
@@ -2971,6 +2979,34 @@
         const v = Math.min(300, Math.round(Number($('scaleGoal').value)));
         try { v > 0 ? localStorage.setItem(`caloriq_scale_${metric}`, v) : localStorage.removeItem(`caloriq_scale_${metric}`); } catch (_) {}
         draw();
+      };
+      const lookup = (t) => appState.demoMode ? demoFromTurkish(t) : fetchUsda(t, appState.apiKey);
+      let timer;
+      $('eqBtn').onclick = async () => {
+        const from = $('eqFrom').value.trim(), to = $('eqTo').value.replace(/\d+([.,]\d+)?\s*(gram|gr|g)?/gi, '').trim();
+        if (!from || !to) { showToast('İki kutuyu da doldur.', 'warning'); return; }
+        try {
+          const [a, b] = await Promise.all([lookup(from), lookup(`100g ${to}`)]);
+          const want = a.items.reduce((t, i) => t + i[metric], 0), per100 = b.items[0]?.[metric] || 0;
+          const label = metric === 'protein_g' ? 'protein' : 'lif';
+          if (!want) { $('mascotSay').textContent = `İlk besinde ${label} bulamadım.`; return; }
+          if (!per100) { $('mascotSay').textContent = `${to} içinde ${label} yok ya da tanıyamadım.`; return; }
+          const need = Math.round(want / per100 * 100);
+          $('tips').textContent = '';
+          clearInterval(timer);
+          let step = 0;
+          timer = setInterval(() => {
+            const r = ++step / 20, tilt = -14 * (1 - r);
+            $('beam').style.transform = `rotate(${tilt}deg)`;
+            document.querySelectorAll('.scale-pan').forEach((p) => { p.style.transform = `rotate(${-tilt}deg)`; });
+            $('mineVal').textContent = `${Math.round(want)} g`;
+            $('goalVal').textContent = `${Math.round(want * r)} g`;
+            $('mascotSay').textContent = `${from} = ${Math.round(need * r)} g ${to} (${label} bakımından)`;
+            if (step === 20) clearInterval(timer);
+          }, 80);
+          document.querySelector('.scale-pan.left small').textContent = from;
+          document.querySelector('.scale-pan.right small').textContent = to;
+        } catch (_) { showToast('Hesaplanamadı, tekrar dene.', 'warning'); }
       };
       const orig = renderAllVisuals;
       renderAllVisuals = (...args) => { orig(...args); draw(); };
