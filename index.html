@@ -585,7 +585,7 @@
         </button>
       </div>
     </div>
-  <nav class="topnav"><a href="#analiz" class="clay-btn-pill-white">🔍 Analiz</a><a href="#sonuc" class="clay-btn-pill-white">📊 Sonuç</a><a href="#takip" class="clay-btn-pill-white">📅 Takip</a><a href="#scale" class="clay-btn-pill-white">⚖️ Terazi</a><a href="#student" class="clay-btn-pill-white">🎓 Öğrenci</a><a href="#fridge" class="clay-btn-pill-white">🧊 Evde Ne Var</a><a href="#share" class="clay-btn-pill-white">📱 Porsiyon & QR</a><a href="#about" class="clay-btn-pill-white">ℹ️ Hakkında</a></nav>
+  <nav class="topnav"><a href="#analiz" class="clay-btn-pill-white">🔍 Analiz</a><a href="#sonuc" class="clay-btn-pill-white">📊 Sonuç</a><a href="#takip" class="clay-btn-pill-white">📅 Takip</a><a href="#scale" class="clay-btn-pill-white">⚖️ Terazi</a><a href="#student" class="clay-btn-pill-white">🎓 Öğrenci</a><a href="#fridge" class="clay-btn-pill-white">🧊 Evde Ne Var</a><a href="#share" class="clay-btn-pill-white">📱 Porsiyon & QR</a><a href="#saglik" class="clay-btn-pill-white">💧 Su & VKİ</a><a href="#about" class="clay-btn-pill-white">ℹ️ Hakkında</a></nav>
   </header>
 
   <!-- ===================================================================== -->
@@ -1323,6 +1323,23 @@
       <h2 class="font-display text-xl font-black text-ink mt-6">📱 QR ile Tabak Paylaş</h2>
       <button type="button" id="qrBtn" class="clay-btn clay-btn-violet px-5 py-2 rounded-full mt-3">QR Oluştur</button>
       <div id="qrBox" class="mt-4" style="display:none;background:#fff;padding:14px;border-radius:18px;width:max-content;max-width:100%"></div>
+    </section>
+    <section id="saglik" class="clay-card p-5 sm:p-7" style="border-radius:26px">
+      <h2 class="font-display text-xl font-black text-ink">💧 Su Takibi & VKİ</h2>
+      <div class="grid grid-cols-3 gap-2 mt-3 text-sm font-bold text-mutedInk">
+        <label>Kilo (kg)<input id="hKg" type="number" min="30" max="250" inputmode="decimal" class="clay-recessed w-full px-3 py-2 rounded-2xl text-ink outline-none mt-1"></label>
+        <label>Boy (cm)<input id="hCm" type="number" min="120" max="230" inputmode="numeric" class="clay-recessed w-full px-3 py-2 rounded-2xl text-ink outline-none mt-1"></label>
+        <label>Spor (dk/gün)<input id="hSport" type="number" min="0" max="300" inputmode="numeric" class="clay-recessed w-full px-3 py-2 rounded-2xl text-ink outline-none mt-1"></label>
+      </div>
+      <p id="bmiOut" class="font-bold text-ink mt-3"></p>
+      <p id="waterOut" class="font-bold text-ink mt-3"></p>
+      <div style="height:16px;border-radius:12px;background:rgba(99,102,241,.18);overflow:hidden" class="mt-2"><div id="waterBar" style="height:100%;width:0;background:linear-gradient(90deg,#38BDF8,#6366F1);transition:width .5s"></div></div>
+      <div class="flex flex-wrap gap-2 mt-3">
+        <button type="button" data-ml="200" class="clay-btn clay-btn-violet px-4 py-2 rounded-full">+ Su bardağı (200 ml)</button>
+        <button type="button" data-ml="500" class="clay-btn clay-btn-mint px-4 py-2 rounded-full">+ Şişe (500 ml)</button>
+        <button type="button" data-ml="-200" class="clay-btn-pill-white px-4 py-2 rounded-full">Geri al (200 ml)</button>
+      </div>
+      <p class="text-xs text-mutedInk mt-3">Yetişkinler için kaba tahmindir, tıbbi öneri değildir. VKİ kas ve yağ ayrımı yapmaz. Hamilelik, böbrek veya kalp hastalığında su miktarını doktoruna danış.</p>
     </section>
   </main>
 
@@ -3275,6 +3292,40 @@
       stick();
       window.addEventListener('hashchange', view);
       view();
+    })();
+  </script>
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (_) { return d; } };
+      const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+      const body = read('caloriq_body', {});
+      let water = read('caloriq_water', {});
+      const fields = { hKg: 'kg', hCm: 'cm', hSport: 'sport' };
+      function draw() {
+        const kg = Number(body.kg) || 0, cm = Number(body.cm) || 0, sport = Number(body.sport) || 0;
+        if (water.day !== dayKey()) water = { day: dayKey(), ml: 0 };
+        if (kg >= 30 && cm >= 120) {
+          const bmi = kg / (cm / 100) ** 2;
+          const label = bmi < 18.5 ? 'zayıf' : bmi < 25 ? 'normal' : bmi < 30 ? 'fazla kilolu' : 'obezite';
+          $('bmiOut').textContent = `VKİ: ${bmi.toFixed(1)} (${label} aralığı)`;
+        } else $('bmiOut').textContent = 'VKİ için kilo ve boyunu yaz.';
+        // Kabaca kilo başına 33 ml, her 30 dk spor için 350 ml ek
+        const goal = kg >= 30 ? Math.round((kg * 33 + sport / 30 * 350) / 100) * 100 : 2000;
+        $('waterOut').textContent = `Bugün: ${(water.ml / 1000).toFixed(1)} L / ${(goal / 1000).toFixed(1)} L ${water.ml >= goal ? '🎉' : ''}`;
+        $('waterBar').style.width = `${Math.min(100, water.ml / goal * 100)}%`;
+      }
+      for (const [id, key] of Object.entries(fields)) {
+        $(id).value = body[key] || '';
+        $(id).oninput = () => { body[key] = $(id).value; save('caloriq_body', body); draw(); };
+      }
+      document.querySelectorAll('#saglik [data-ml]').forEach((b) => { b.onclick = () => {
+        draw();
+        water.ml = Math.max(0, water.ml + Number(b.dataset.ml));
+        save('caloriq_water', water);
+        draw();
+      }; });
+      draw();
     })();
   </script>
 </body>
