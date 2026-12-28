@@ -1286,6 +1286,17 @@
         <div class="flex-1"><p id="mascotSay" class="font-bold text-ink"></p><div id="tips" class="flex flex-wrap gap-2 mt-2"></div></div>
       </div>
     </section>
+    <section id="student" class="clay-card p-5 sm:p-7" style="border-radius:26px">
+      <h2 class="font-display text-xl font-black text-ink">🎓 Öğrenci Modu</h2>
+      <p class="text-sm text-mutedInk mt-1">Marketteki fiyatı yaz, paran en çok proteini hangisinden alıyor gör.</p>
+      <form id="stForm" class="flex flex-col sm:flex-row gap-2 mt-3">
+        <input id="stName" required placeholder="Besin (ör. yumurta)" class="clay-recessed flex-1 min-w-0 px-3 py-2 rounded-2xl text-ink outline-none">
+        <input id="stGram" required type="number" min="1" placeholder="Paket gramı" class="clay-recessed sm:w-36 px-3 py-2 rounded-2xl text-ink outline-none">
+        <input id="stPrice" required type="number" min="0.01" step="0.01" placeholder="Fiyat (TL)" class="clay-recessed sm:w-32 px-3 py-2 rounded-2xl text-ink outline-none">
+        <button class="clay-btn clay-btn-mint px-5 py-2 rounded-full">Ekle</button>
+      </form>
+      <div id="stList" class="flex flex-col gap-2 mt-4"></div>
+    </section>
   </main>
 
   <!-- Alt Bilgi (Footer) -->
@@ -3012,6 +3023,44 @@
       renderAllVisuals = (...args) => { orig(...args); draw(); };
       document.querySelectorAll('#scale [data-m]').forEach((b) => { b.onclick = () => { metric = b.dataset.m; draw(); }; });
       window.addEventListener('DOMContentLoaded', draw);
+    })();
+  </script>
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem('caloriq_student')) || []; } catch (_) {}
+      function draw() {
+        try { localStorage.setItem('caloriq_student', JSON.stringify(list)); } catch (_) {}
+        $('stList').textContent = '';
+        list.sort((a, b) => b.perTl - a.perTl).forEach((x, i) => {
+          const row = document.createElement('div');
+          row.className = 'clay-subtile p-3 rounded-2xl flex items-center gap-3';
+          const text = document.createElement('span');
+          text.className = 'flex-1 text-sm font-bold text-ink';
+          text.textContent = `${i === 0 && list.length > 1 ? '🏆 ' : ''}${x.name} (${x.gram} g, ${x.price} TL): 10 TL'ye ${(x.perTl * 10).toFixed(1)} g protein`;
+          const del = document.createElement('button');
+          del.type = 'button'; del.textContent = '✕'; del.setAttribute('aria-label', 'Sil');
+          del.className = 'text-mutedInk font-black px-2';
+          del.onclick = () => { list.splice(i, 1); draw(); };
+          row.append(text, del);
+          $('stList').appendChild(row);
+        });
+      }
+      $('stForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const name = $('stName').value.trim(), gram = Number($('stGram').value), price = Number($('stPrice').value);
+        const food = name.replace(/\d+([.,]\d+)?\s*(gram|gr|g)?/gi, '').trim();
+        try {
+          const q = `100g ${food}`;
+          const data = appState.demoMode ? demoFromTurkish(q) : await fetchUsda(q, appState.apiKey);
+          if (!data.items.length) { showToast('Bu besini tanıyamadım.', 'warning'); return; }
+          list.push({ name: food, gram, price, perTl: data.items[0].protein_g * gram / 100 / price });
+          e.target.reset();
+          draw();
+        } catch (_) { showToast('Eklenemedi, tekrar dene.', 'warning'); }
+      };
+      draw();
     })();
   </script>
 </body>
