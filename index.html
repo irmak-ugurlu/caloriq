@@ -1297,6 +1297,15 @@
       </form>
       <div id="stList" class="flex flex-col gap-2 mt-4"></div>
     </section>
+    <section id="fridge" class="clay-card p-5 sm:p-7" style="border-radius:26px">
+      <h2 class="font-display text-xl font-black text-ink">🧊 Evde Ne Var?</h2>
+      <p class="text-sm text-mutedInk mt-1">Dolaptakileri virgülle yaz, sana bir tabak kurayım.</p>
+      <form id="frForm" class="flex flex-col sm:flex-row gap-2 mt-3">
+        <input id="frInput" required placeholder="yumurta, yoğurt, muz, yulaf" class="clay-recessed flex-1 min-w-0 px-3 py-2 rounded-2xl text-ink outline-none">
+        <button class="clay-btn clay-btn-violet px-5 py-2 rounded-full">Tabak Kur</button>
+      </form>
+      <p id="frOut" class="font-bold text-ink mt-3"></p>
+    </section>
   </main>
 
   <!-- Alt Bilgi (Footer) -->
@@ -3061,6 +3070,49 @@
         } catch (_) { showToast('Eklenemedi, tekrar dene.', 'warning'); }
       };
       draw();
+    })();
+  </script>
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      $('frForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const names = $('frInput').value.split(',').map((n) => n.replace(/\d+([.,]\d+)?\s*(gram|gr|g)?/gi, '').trim()).filter(Boolean).slice(0, 8);
+        if (!names.length) return;
+        $('frOut').textContent = 'Hesaplıyorum...';
+        try {
+          const text = names.map((n) => `100g ${n}`).join(', ');
+          const data = appState.demoMode ? demoFromTurkish(text) : await fetchUsda(text, appState.apiKey);
+          if (!data.items.length) { $('frOut').textContent = 'Bunları tanıyamadım.'; return; }
+          const maxKcal = appState.dailyGoal / 3, needP = appState.dailyGoal * 0.2 / 4 / 3;
+          const grams = data.items.map(() => 0);
+          let kcal = 0, p = 0, f = 0;
+          // Her adımda hedefe kalori başına en çok yaklaştıran besinden 25 g ekle
+          for (;;) {
+            let best = -1, score = 0;
+            data.items.forEach((it, i) => {
+              const k = it.calories / 4;
+              if (grams[i] >= 200 || kcal + k > maxKcal) return;
+              const gain = Math.min(it.protein_g / 4, Math.max(0, needP - p)) / needP + Math.min(it.fiber_g / 4, Math.max(0, 9 - f)) / 9;
+              const v = gain / (k + 5) / (1 + grams[i] / 100);
+              if (v > score) { score = v; best = i; }
+            });
+            if (best < 0) break;
+            const it = data.items[best];
+            grams[best] += 25; kcal += it.calories / 4; p += it.protein_g / 4; f += it.fiber_g / 4;
+          }
+          const plate = data.items.map((it, i) => {
+            const x = { ...it };
+            for (const k of Object.keys(x)) if (typeof x[k] === 'number') x[k] = Math.round(x[k] * grams[i]) / 100;
+            return x;
+          }).filter((x) => x.serving_size_g > 0);
+          appState.baseItems = plate;
+          appState.originalItems = JSON.parse(JSON.stringify(plate));
+          renderAllVisuals();
+          const skipped = data.unknown?.length ? ` Tanımadıklarım: ${data.unknown.join(', ')}.` : '';
+          $('frOut').textContent = `Tabağın: ${plate.map((x) => `${x.serving_size_g} g ${x.name}`).join(' + ')} ≈ ${Math.round(kcal)} kcal, ${Math.round(p)} g protein, ${Math.round(f)} g lif.${skipped}`;
+        } catch (_) { $('frOut').textContent = 'Hesaplanamadı, tekrar dene.'; }
+      };
     })();
   </script>
 </body>
