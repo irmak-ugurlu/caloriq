@@ -1334,13 +1334,14 @@
       </div>
       <p id="bmiOut" class="font-bold text-ink mt-3"></p>
       <h2 class="font-display text-xl font-black text-ink mt-6">🏃 Spora Göre Günlük İhtiyaç</h2>
-      <div class="grid grid-cols-3 gap-2 mt-3 text-sm font-bold text-mutedInk">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 text-sm font-bold text-mutedInk">
+        <label>Spor türü<select id="hType" class="clay-recessed w-full px-3 py-2 rounded-2xl text-ink outline-none mt-1"><optgroup label="Yürüyüş ve koşu"><option value="walk">Yürüyüş (orta tempo)</option><option value="walkfast">Tempolu yürüyüş</option><option value="hike">Doğa yürüyüşü</option><option value="jog">Hafif koşu (jogging)</option><option value="run">Koşu (~8 km/s)</option><option value="run10">Koşu (~10 km/s)</option><option value="run12">Koşu (~12 km/s)</option></optgroup><optgroup label="Bisiklet"><option value="bikeeasy">Gezi bisikleti (yavaş)</option><option value="bike">Bisiklet (genel)</option><option value="bikefast">Bisiklet (hızlı)</option><option value="mtb">Dağ bisikleti</option><option value="spin">Kondisyon bisikleti</option></optgroup><optgroup label="Su sporları"><option value="swim">Yüzme (rahat)</option><option value="swimfast">Yüzme (tempolu)</option><option value="aqua">Su aerobiği</option><option value="waterpolo">Su topu</option><option value="row">Kürek</option><option value="kayak">Kano / kayak (orta)</option></optgroup><optgroup label="Salon ve kondisyon"><option value="gym">Ağırlık (set-tekrar)</option><option value="gymhard">Ağır halter / vücut geliştirme</option><option value="circuit">Dairesel antrenman</option><option value="hiit">HIIT</option><option value="hiithard">Tabata / yoğun HIIT</option><option value="elliptical">Eliptik</option><option value="stair">Merdiven makinesi</option><option value="rope">İp atlama</option><option value="aerobic">Aerobik</option><option value="step">Step</option></optgroup><optgroup label="Esneklik ve dans"><option value="pilates">Pilates</option><option value="yoga">Hatha yoga</option><option value="poweryoga">Power yoga</option><option value="stretch">Esneme</option><option value="ballet">Bale</option><option value="folk">Halk oyunları</option><option value="ballroom">Salon dansı (hızlı)</option></optgroup><optgroup label="Takım ve raket sporları"><option value="football">Futbol (amatör)</option><option value="footballpro">Futbol (müsabaka)</option><option value="basket">Basketbol</option><option value="volley">Voleybol</option><option value="volleypro">Voleybol (müsabaka)</option><option value="beachvolley">Plaj voleybolu</option><option value="handball">Hentbol (takım)</option><option value="tennis">Tenis</option><option value="tabletennis">Masa tenisi</option><option value="badminton">Badminton</option><option value="squash">Squash</option></optgroup><optgroup label="Dövüş sporları"><option value="boxbag">Boks (kum torbası)</option><option value="boxspar">Boks (sparring)</option><option value="martial">Judo / karate / tekvando</option><option value="wrestle">Güreş</option></optgroup><optgroup label="Diğer branşlar"><option value="climb">Kaya tırmanışı</option><option value="fence">Eskrim</option><option value="horse">Binicilik</option><option value="archery">Okçuluk</option><option value="golf">Golf</option><option value="skate">Kaykay</option><option value="gymnast">Cimnastik</option><option value="frisbee">Ultimate frizbi</option></optgroup></select></label>
         <label>Spor (dk/gün)<input id="hSport" type="number" min="0" max="300" inputmode="numeric" class="clay-recessed w-full px-3 py-2 rounded-2xl text-ink outline-none mt-1"></label>
         <label>Yaş<input id="hAge" type="number" min="18" max="100" inputmode="numeric" class="clay-recessed w-full px-3 py-2 rounded-2xl text-ink outline-none mt-1"></label>
         <label>Cinsiyet<select id="hSex" class="clay-recessed w-full px-3 py-2 rounded-2xl text-ink outline-none mt-1"><option value="">Seç</option><option value="f">Kadın</option><option value="m">Erkek</option></select></label>
       </div>
       <div id="needOut" class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-3"></div>
-      <p class="text-xs text-mutedInk mt-3">Yetişkinler için kilonu koruyacak kaba tahmindir, tıbbi öneri değildir. VKİ kas ve yağ ayrımı yapmaz.</p>
+      <p class="text-xs text-mutedInk mt-3">Yetişkinler için kilonu koruyacak kaba tahmindir, tıbbi öneri değildir. VKİ kas ve yağ ayrımı yapmaz. Spor efor (MET) değerleri: <a class="underline" href="https://pacompendium.com/" target="_blank" rel="noopener">Compendium of Physical Activities (2024)</a>.</p>
     </section>
     <section id="su" class="clay-card p-5 sm:p-7" style="border-radius:26px">
       <h2 class="font-display text-xl font-black text-ink">💧 Su Takibi</h2>
@@ -3363,7 +3364,7 @@
       const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
       const body = read('caloriq_body');
       let water = read('caloriq_water');
-      const fields = { hKg: 'kg', hCm: 'cm', hSport: 'sport', hAge: 'age', hSex: 'sex', waterGoal: 'water' };
+      const fields = { hKg: 'kg', hCm: 'cm', hSport: 'sport', hType: 'stype', hAge: 'age', hSex: 'sex', waterGoal: 'water' };
       let goal = 2000;
       function draw() {
         const kg = Number(body.kg) || 0, cm = Number(body.cm) || 0, sport = Number(body.sport) || 0, age = Number(body.age) || 0;
@@ -3374,9 +3375,12 @@
         } else $('bmiOut').textContent = 'VKİ için kilo ve boyunu yaz.';
         $('needOut').textContent = '';
         if (ok && age >= 18 && body.sex) {
-          const level = sport <= 0 ? 0 : sport < 30 ? 1 : sport < 60 ? 2 : 3;
-          const kcal = Math.round((10 * kg + 6.25 * cm - 5 * age + (body.sex === 'm' ? 5 : -161)) * [1.2, 1.375, 1.55, 1.725][level] / 10) * 10;
-          const protein = Math.round(kg * [0.8, 1, 1.2, 1.6][level]), fat = Math.round(kcal * 0.3 / 9);
+          // [MET (yaklaşık efor), kg başına protein g]
+          const SPORTS = { walk: [3.8, 1.4], walkfast: [4.8, 1.4], hike: [5.3, 1.4], jog: [7.5, 1.4], run: [8.5, 1.4], run10: [9.3, 1.4], run12: [11.8, 1.4], bikeeasy: [4.0, 1.4], bike: [7.0, 1.4], bikefast: [10.0, 1.4], mtb: [8.5, 1.4], spin: [6.8, 1.4], swim: [5.8, 1.4], swimfast: [8.0, 1.4], aqua: [5.5, 1.4], waterpolo: [10.0, 1.4], row: [5.8, 1.4], kayak: [5.0, 1.4], gym: [3.5, 1.6], gymhard: [6.0, 1.6], circuit: [5.0, 1.6], hiit: [7.0, 1.6], hiithard: [11.0, 1.6], elliptical: [5.0, 1.6], stair: [9.3, 1.6], rope: [11.0, 1.6], aerobic: [7.3, 1.6], step: [5.5, 1.6], pilates: [2.8, 1.1], yoga: [2.3, 1.1], poweryoga: [4.0, 1.1], stretch: [2.3, 1.1], ballet: [5.0, 1.1], folk: [5.0, 1.1], ballroom: [5.5, 1.1], football: [7.0, 1.4], footballpro: [9.5, 1.4], basket: [7.5, 1.4], volley: [4.0, 1.4], volleypro: [6.0, 1.4], beachvolley: [8.0, 1.4], handball: [8.0, 1.4], tennis: [6.8, 1.4], tabletennis: [4.0, 1.4], badminton: [5.5, 1.4], squash: [7.3, 1.4], boxbag: [5.8, 1.6], boxspar: [7.8, 1.6], martial: [10.3, 1.6], wrestle: [6.0, 1.6], climb: [8.0, 1.2], fence: [6.0, 1.2], horse: [5.5, 1.2], archery: [4.3, 1.2], golf: [4.5, 1.2], skate: [5.0, 1.2], gymnast: [3.8, 1.2], frisbee: [8.0, 1.2] };
+          const [met, perKg] = SPORTS[body.stype] || SPORTS.walk;
+          const burn = sport > 0 ? (met - 1) * kg * sport / 60 : 0;
+          const kcal = Math.round((10 * kg + 6.25 * cm - 5 * age + (body.sex === 'm' ? 5 : -161))  * 1.2 / 10 + burn / 10) * 10;
+          const protein = Math.round(kg * (sport > 0 ? perKg : 0.8)), fat = Math.round(kcal * 0.3 / 9);
           const rows = [['Kalori', `${kcal} kcal`], ['Protein', `${protein} g`], ['Karbonhidrat', `${Math.round((kcal - protein * 4 - fat * 9) / 4)} g`], ['Yağ', `${fat} g`], ['Lif', `${Math.round(kcal / 1000 * 14)} g`]];
           for (const [label, value] of rows) {
             const box = document.createElement('div');
@@ -3397,7 +3401,8 @@
         $('waterOut').textContent = `Bugün: ${(water.ml / 1000).toFixed(1)} L / ${(goal / 1000).toFixed(1)} L ${water.ml >= goal ? '🎉' : ''}`;
       }
       for (const [id, key] of Object.entries(fields)) {
-        $(id).value = body[key] || '';
+        if (id === 'hType' && body[key] === 'other') delete body[key];
+        $(id).value = body[key] || (id === 'hType' ? 'walk' : '');
         $(id).oninput = () => { body[key] = $(id).value; save('caloriq_body', body); draw(); };
       }
       const drink = (ml) => { draw(); water.ml = Math.max(0, water.ml + ml); save('caloriq_water', water); draw(); };
