@@ -1315,6 +1315,7 @@
         <input id="frInput" required placeholder="yumurta, yoğurt, muz, yulaf" class="clay-recessed flex-1 min-w-0 px-3 py-2 rounded-2xl text-ink outline-none">
         <button class="clay-btn clay-btn-violet px-5 py-2 rounded-full">Tabak Kur</button>
       </form>
+      <div id="frDishes" class="grid sm:grid-cols-2 gap-2 mt-3"></div>
       <p id="frOut" class="font-bold text-ink mt-3"></p>
     </section>
     <section id="share" class="clay-card p-5 sm:p-7" style="border-radius:26px">
@@ -3379,6 +3380,147 @@
           $('msOut').appendChild(row);
         }
       };
+    })();
+  </script>
+  <script>
+    (() => {
+      // Ad|mutfak|ana malzemeler (tuz, baharat, su ve sıvı yağ evde var sayılır)
+      const RECIPES = `Menemen|Türk|yumurta,domates,biber
+Çılbır|Türk|yumurta,yoğurt
+Sucuklu yumurta|Türk|yumurta,sucuk
+Ispanaklı yumurta|Türk|yumurta,ıspanak,soğan
+Mıhlama|Türk|mısır unu,peynir,tereyağı
+Mercimek çorbası|Türk|mercimek,soğan,havuç
+Ezogelin çorbası|Türk|mercimek,bulgur,soğan,salça
+Yayla çorbası|Türk|yoğurt,pirinç,yumurta
+Domates çorbası|Türk|domates,un,süt
+Kuru fasulye|Türk|fasulye,soğan,salça
+Nohut yemeği|Türk|nohut,soğan,salça
+Mercimek köftesi|Türk|mercimek,bulgur,soğan,salça
+Kısır|Türk|bulgur,domates,salatalık,salça
+Bulgur pilavı|Türk|bulgur,soğan,domates
+Pirinç pilavı|Türk|pirinç,tereyağı
+Tavuklu pilav|Türk|pirinç,tavuk
+Tavuk sote|Türk|tavuk,domates,biber,soğan
+Karnıyarık|Türk|patlıcan,kıyma,domates,soğan
+Patates oturtma|Türk|patates,kıyma,soğan
+İzmir köfte|Türk|kıyma,patates,domates
+Biber dolması|Türk|biber,pirinç,soğan
+Kabak mücveri|Türk|kabak,yumurta,un
+Ispanak yemeği|Türk|ıspanak,soğan,pirinç
+Taze fasulye|Türk|taze fasulye,domates,soğan
+Cacık|Türk|yoğurt,salatalık
+Çoban salatası|Türk|domates,salatalık,soğan
+Piyaz|Türk|fasulye,soğan,yumurta
+Sütlaç|Türk|süt,pirinç,şeker
+Peynirli gözleme|Türk|un,peynir
+Yoğurtlu makarna|Türk|makarna,yoğurt
+Omlet|Fransız|yumurta,peynir
+Krep|Fransız|un,süt,yumurta
+Yumurtalı ekmek|Fransız|ekmek,yumurta,süt
+Domates soslu makarna|İtalyan|makarna,domates
+Bolonez makarna|İtalyan|makarna,kıyma,domates
+Kremalı mantarlı makarna|İtalyan|makarna,mantar,süt
+Mantarlı risotto|İtalyan|pirinç,mantar,peynir
+Bruschetta|İtalyan|ekmek,domates
+Caprese salata|İtalyan|domates,peynir
+Sebzeli kızarmış pilav|Çin|pirinç,yumurta,havuç
+Tavuklu noodle|Asya|makarna,tavuk,biber
+Guacamole|Meksika|avokado,domates,soğan
+Tavuklu quesadilla|Meksika|lavaş,tavuk,peynir
+Avokadolu tost|Dünya|ekmek,avokado
+Tavuklu salata|Dünya|tavuk,marul,domates
+Ton balıklı salata|Dünya|ton balığı,marul,domates
+Yulaf lapası|İskoç|yulaf,süt
+Gece yulafı|Dünya|yulaf,yoğurt
+Muzlu yulaf pankeki|Dünya|yulaf,muz,yumurta
+Muzlu smoothie|Dünya|muz,süt
+Meyveli yoğurt kasesi|Dünya|yoğurt,muz
+Humus|Orta Doğu|nohut,tahin,limon
+Shakshuka|Orta Doğu|yumurta,domates,soğan
+Greek salad|Yunan|domates,salatalık,peynir
+Patates püresi|Dünya|patates,süt,tereyağı
+Somonlu sebze tabağı|Dünya|somon,brokoli
+Tarhana çorbası|Türk|tarhana,salça
+Şehriye çorbası|Türk|şehriye,domates
+Tavuk suyu çorba|Türk|tavuk,şehriye,limon
+Brokoli çorbası|Dünya|brokoli,süt,patates
+Mantar çorbası|Dünya|mantar,süt,un
+Balkabağı çorbası|Dünya|balkabağı,soğan
+Patates çorbası|Dünya|patates,soğan,süt
+Havuç çorbası|Dünya|havuç,soğan,patates
+Barbunya pilaki|Türk|barbunya,soğan,havuç
+Türlü|Türk|patlıcan,kabak,patates,domates,biber
+Patlıcan musakka|Türk|patlıcan,kıyma,domates
+Kıymalı ıspanak|Türk|ıspanak,kıyma,soğan
+Pırasa yemeği|Türk|pırasa,havuç,pirinç
+Karnabahar yemeği|Türk|karnabahar,kıyma,salça
+Zeytinyağlı kereviz|Türk|kereviz,havuç,patates
+Bezelye yemeği|Türk|bezelye,patates,havuç
+Bamya yemeği|Türk|bamya,domates,soğan
+Kıymalı patates|Türk|patates,kıyma,salça
+Hasanpaşa köfte|Türk|kıyma,patates,ekmek
+Sulu köfte|Türk|kıyma,pirinç,salça
+Kadınbudu köfte|Türk|kıyma,pirinç,yumurta
+Fırında tavuk patates|Türk|tavuk,patates
+Et sote|Türk|et,domates,biber,soğan
+Nohutlu pilav|Türk|pirinç,nohut
+Domatesli pilav|Türk|pirinç,domates
+Şehriyeli bulgur pilavı|Türk|bulgur,şehriye,salça
+Patlıcan salatası|Türk|patlıcan,sarımsak,limon
+Havuç tarator|Türk|havuç,yoğurt,sarımsak
+Haydari|Türk|yoğurt,peynir,sarımsak
+Şakşuka|Türk|patlıcan,biber,domates
+Sigara böreği|Türk|yufka,peynir
+Ispanaklı börek|Türk|yufka,ıspanak,peynir
+Patatesli börek|Türk|yufka,patates,soğan
+Pişi|Türk|un,maya
+Kabak tatlısı|Türk|balkabağı,şeker
+İrmik helvası|Türk|irmik,süt,şeker
+Un helvası|Türk|un,tereyağı,şeker
+Muhallebi|Türk|süt,un,şeker
+Fırın makarna|İtalyan|makarna,süt,peynir
+Pesto makarna|İtalyan|makarna,fesleğen,peynir
+Margherita pizza|İtalyan|un,maya,domates,peynir
+Frittata|İtalyan|yumurta,patates,peynir
+İspanyol omleti|İspanyol|yumurta,patates,soğan
+Gazpacho|İspanyol|domates,salatalık,biber
+Ratatouille|Fransız|patlıcan,kabak,domates,biber
+Soğan çorbası|Fransız|soğan,ekmek,peynir
+Hamburger|Amerikan|kıyma,ekmek,domates,marul
+Mac and cheese|Amerikan|makarna,peynir,süt
+Pankek|Amerikan|un,süt,yumurta,şeker
+Sezar salata|Amerikan|marul,tavuk,ekmek,peynir
+Falafel|Orta Doğu|nohut,soğan,maydanoz
+Tabbule|Orta Doğu|bulgur,maydanoz,domates,limon
+Tavuk köri|Hint|tavuk,soğan,süt,köri
+Mercimek dal|Hint|mercimek,soğan,domates
+Teriyaki tavuk|Japon|tavuk,pirinç,soya sosu
+Fajita|Meksika|tavuk,biber,soğan,lavaş
+Muzlu dondurma|Dünya|muz,kakao`.split('\n').map((l) => { const [name, kitchen, ing] = l.split('|'); return { name, kitchen, ing: ing.split(',') }; });
+      const SAME = { 'kaşar': 'peynir', 'beyaz peynir': 'peynir', 'yoğurdu': 'yoğurt', 'tavuk göğsü': 'tavuk', 'domates salçası': 'salça', 'köftelik bulgur': 'bulgur', 'yeşil mercimek': 'mercimek', 'kırmızı mercimek': 'mercimek', 'spagetti': 'makarna', 'kuru fasulye': 'fasulye', 'dana eti': 'et', 'kuşbaşı': 'et', 'irmik unu': 'irmik', 'domates salçası': 'salça', 'kabak balkabağı': 'balkabağı' };
+      document.getElementById('frForm').addEventListener('submit', () => {
+        const box = document.getElementById('frDishes');
+        box.textContent = '';
+        const have = new Set(document.getElementById('frInput').value.toLocaleLowerCase('tr').split(',')
+          .map((x) => x.replace(/\d+([.,]\d+)?\s*(kg|gram|gr|g|adet|tane)?( |$)/g, '').trim().replace(/(lar|ler)$/, '')).map((x) => SAME[x] || x));
+        const found = RECIPES.map((r) => ({ ...r, missing: r.ing.filter((i) => !have.has(i)) }))
+          .filter((r) => r.missing.length === 0 || (r.missing.length === 1 && r.ing.length > 1))
+          .sort((a, b) => a.missing.length - b.missing.length || b.ing.length - a.ing.length).slice(0, 8);
+        if (!found.length) { box.textContent = 'Bu malzemelerle listemde yemek bulamadım, birkaç malzeme daha ekle.'; return; }
+        for (const r of found) {
+          const card = document.createElement('div');
+          card.className = 'clay-subtile p-3 rounded-2xl';
+          const title = document.createElement('b');
+          title.className = 'text-ink';
+          title.textContent = `${r.missing.length ? '🛒' : '✅'} ${r.name}`;
+          const info = document.createElement('p');
+          info.className = 'text-xs text-mutedInk mt-1';
+          info.textContent = `${r.kitchen} mutfağı · ${r.ing.join(', ')}${r.missing.length ? ` · eksik: ${r.missing[0]}` : ''}`;
+          card.append(title, info);
+          box.appendChild(card);
+        }
+      });
     })();
   </script>
 </body>
