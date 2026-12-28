@@ -585,7 +585,7 @@
         </button>
       </div>
     </div>
-  <nav class="topnav"><a href="#analiz" class="clay-btn-pill-white">🔍 Analiz</a><a href="#sonuc" class="clay-btn-pill-white">📊 Sonuç</a><a href="#takip" class="clay-btn-pill-white">📅 Takip</a><a href="#scale" class="clay-btn-pill-white">⚖️ Terazi</a><a href="#student" class="clay-btn-pill-white">🎓 Öğrenci</a><a href="#fridge" class="clay-btn-pill-white">🧊 Evde Ne Var</a><a href="#share" class="clay-btn-pill-white">📱 Porsiyon & QR</a><a href="#saglik" class="clay-btn-pill-white">💧 Su & VKİ</a><a href="#about" class="clay-btn-pill-white">ℹ️ Hakkında</a></nav>
+  <nav class="topnav"><a href="#analiz" class="clay-btn-pill-white">🔍 Analiz</a><a href="#foto" class="clay-btn-pill-white">📷 Fotoğraf</a><a href="#sonuc" class="clay-btn-pill-white">📊 Sonuç</a><a href="#takip" class="clay-btn-pill-white">📅 Takip</a><a href="#scale" class="clay-btn-pill-white">⚖️ Terazi</a><a href="#student" class="clay-btn-pill-white">🎓 Öğrenci</a><a href="#fridge" class="clay-btn-pill-white">🧊 Evde Ne Var</a><a href="#share" class="clay-btn-pill-white">📱 Porsiyon & QR</a><a href="#saglik" class="clay-btn-pill-white">💧 Su & VKİ</a><a href="#about" class="clay-btn-pill-white">ℹ️ Hakkında</a></nav>
   </header>
 
   <!-- ===================================================================== -->
@@ -732,6 +732,18 @@
     </section>
 
     <!-- 2. ÜST BENTO SATIRI (3 SÜTUNLU 3D KARTLAR) -->
+    <section id="foto" class="clay-card p-5 sm:p-7">
+      <h2 class="font-display text-xl font-black text-ink">📷 Fotoğraftan Tanı</h2>
+      <p class="text-sm text-mutedInk mt-1">Tabağını yukarıdan çek. Yapay zeka yemeği ve gramını <b>tahmin eder</b>, sen düzeltip onaylarsın.</p>
+      <div class="flex flex-col sm:flex-row gap-2 mt-3">
+        <input id="phFile" type="file" accept="image/*" class="clay-recessed flex-1 min-w-0 px-3 py-2 rounded-2xl text-ink">
+        <input id="phPlate" type="number" min="10" max="50" placeholder="Tabak çapı cm (isteğe bağlı)" class="clay-recessed sm:w-60 px-3 py-2 rounded-2xl text-ink outline-none">
+      </div>
+      <p class="text-xs text-mutedInk mt-2">Fotoğraf Google Gemini’ye gönderilir; ücretsiz planda Google ürünlerini geliştirmek için kullanabilir. Yüz veya kişisel bilgi içeren fotoğraf yükleme.</p>
+      <p id="phMsg" class="font-bold text-ink mt-2"></p>
+      <div id="phList" class="flex flex-col gap-2 mt-2"></div>
+      <button type="button" id="phOk" class="clay-btn clay-btn-violet px-5 py-2 rounded-full mt-3" style="display:none">Onayla ve Analiz Et</button>
+    </section>
     <section id="sonuc" class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
 
       <!-- KART 1: TABAK (ÖĞÜN İÇERİĞİ) -->
@@ -1369,7 +1381,7 @@
         <h2 class="font-display text-xl font-black text-ink mb-3">🔌 Kullanılan Servisler (hepsi ücretsiz)</h2>
         <p class="text-sm text-mutedInk mb-3">MyMemory çeviri API’si: sözlükte olmayan Türkçe besin adlarını İngilizceye çevirir; anahtarsız, ücretsiz ve günlük kullanım sınırı vardır.</p>
         <div class="grid sm:grid-cols-3 gap-3">
-          <div class="clay-subtile p-4 rounded-2xl"><h3 class="font-display font-black text-ink mb-1">USDA FoodData Central API</h3><p class="text-sm text-mutedInk leading-relaxed">ABD Tarım Bakanlığı’nın besin veritabanı. Ücretsiz anahtarla saatte 1.000 istek; veriler kamuya açık (CC0).</p></div><div class="clay-subtile p-4 rounded-2xl"><h3 class="font-display font-black text-ink mb-1">Supabase API</h3><p class="text-sm text-mutedInk leading-relaxed">Üye olma, giriş ve veritabanı. Ücretsiz plan kullanılıyor; her kullanıcı yalnızca kendi kaydını görebilir (RLS).</p></div><div class="clay-subtile p-4 rounded-2xl"><h3 class="font-display font-black text-ink mb-1">Cloudflare Workers</h3><p class="text-sm text-mutedInk leading-relaxed">USDA anahtarını tarayıcıdan gizleyen küçük sunucu kodu. Ücretsiz plan kullanılıyor.</p></div>
+          <div class="clay-subtile p-4 rounded-2xl"><h3 class="font-display font-black text-ink mb-1">Google Gemini API</h3><p class="text-sm text-mutedInk leading-relaxed">Fotoğraftaki yemeği tanır ve gramını tahmin eder. Ücretsiz plan, kullanım sınırı vardır.</p></div><div class="clay-subtile p-4 rounded-2xl"><h3 class="font-display font-black text-ink mb-1">USDA FoodData Central API</h3><p class="text-sm text-mutedInk leading-relaxed">ABD Tarım Bakanlığı’nın besin veritabanı. Ücretsiz anahtarla saatte 1.000 istek; veriler kamuya açık (CC0).</p></div><div class="clay-subtile p-4 rounded-2xl"><h3 class="font-display font-black text-ink mb-1">Supabase API</h3><p class="text-sm text-mutedInk leading-relaxed">Üye olma, giriş ve veritabanı. Ücretsiz plan kullanılıyor; her kullanıcı yalnızca kendi kaydını görebilir (RLS).</p></div><div class="clay-subtile p-4 rounded-2xl"><h3 class="font-display font-black text-ink mb-1">Cloudflare Workers</h3><p class="text-sm text-mutedInk leading-relaxed">USDA anahtarını tarayıcıdan gizleyen küçük sunucu kodu. Ücretsiz plan kullanılıyor.</p></div>
         </div>
       </div>
     </div>
@@ -3521,6 +3533,54 @@ Muzlu dondurma|Dünya|muz,kakao`.split('\n').map((l) => { const [name, kitchen, 
           box.appendChild(card);
         }
       });
+    })();
+  </script>
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      $('phFile').onchange = async () => {
+        const file = $('phFile').files[0];
+        if (!file) return;
+        $('phList').textContent = ''; $('phOk').style.display = 'none';
+        $('phMsg').textContent = 'Fotoğrafa bakıyorum...';
+        try {
+          const img = await createImageBitmap(file);
+          const scale = Math.min(1, 1024 / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width * scale; canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const res = await fetch(USDA_URL.split('?')[0], { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image: canvas.toDataURL('image/jpeg', 0.8).split(',')[1], plate: $('phPlate').value }) });
+          const data = await res.json();
+          if (!res.ok) throw new Error(res.status === 429 ? 'Ücretsiz sınır doldu, biraz sonra dene.' : data.error);
+          if (!data.items?.length) { $('phMsg').textContent = 'Yiyecek göremedim, başka bir fotoğraf dene.'; return; }
+          for (const item of data.items.slice(0, 10)) {
+            const row = document.createElement('div');
+            row.className = 'clay-subtile p-2 rounded-2xl flex gap-2 items-center';
+            const name = document.createElement('input'), gram = document.createElement('input');
+            name.value = String(item.name).replace(/[,+<>]/g, ' ');
+            name.className = 'clay-recessed flex-1 min-w-0 px-3 py-2 rounded-xl text-ink';
+            gram.type = 'number'; gram.min = 0; gram.value = Math.round(item.grams) || 100;
+            gram.className = 'clay-recessed w-24 px-3 py-2 rounded-xl text-ink';
+            const g = document.createElement('span'); g.textContent = 'g'; g.className = 'text-mutedInk font-bold';
+            row.append(name, gram, g);
+            $('phList').appendChild(row);
+          }
+          $('phMsg').textContent = 'Tahminim bu. Yanlışsa düzelt, gramı 0 yaparsan o besin eklenmez.';
+          $('phOk').style.display = '';
+        } catch (err) { $('phMsg').textContent = `Olmadı: ${err.message}`; }
+        finally { $('phFile').value = ''; }
+      };
+      $('phOk').onclick = () => {
+        const text = [...$('phList').children].map((row) => {
+          const [name, gram] = row.querySelectorAll('input');
+          return Number(gram.value) > 0 && name.value.trim() ? `${Math.round(gram.value)}g ${name.value.trim()}` : '';
+        }).filter(Boolean).join(', ');
+        if (!text) return;
+        $('mealQueryInput').value = text;
+        analyzeNutrition(text);
+        $('sonuc').scrollIntoView({ behavior: 'smooth' });
+      };
     })();
   </script>
 </body>
