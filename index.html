@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Caloriq — Akıllı Besin Analizi</title>
+  <link id="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjE3IiB5MT0iMCIgeDI9IjQzIiB5Mj0iMCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzM4QkRGOCIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiM4QjVDRjYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGRjZCOEIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiNGMkY0RkYiLz4KPHBhdGggZD0iTTQ1LjUgMTcuMiBBMjEgMjEgMCAxIDAgNDUuNSA0Mi44IiBmaWxsPSJub25lIiBzdHJva2U9IiMxRTI0NDAiIHN0cm9rZS13aWR0aD0iNi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBhdGggZD0iTTQ1LjUgNDIuOCBMNTUgNTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFFMjQ0MCIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2cpIiBzdHJva2Utd2lkdGg9IjQuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KPHBhdGggZD0iTTIxIDI3IFYzOSIvPjxjaXJjbGUgY3g9IjM0IiBjeT0iMzIuNSIgcj0iNS44Ii8+PHBhdGggZD0iTTM5LjggMjcgVjQ0Ii8+PC9nPgo8Y2lyY2xlIGN4PSIyMSIgY3k9IjIwLjUiIHI9IjMiIGZpbGw9InVybCgjZykiLz4KPC9zdmc+">
 
   <!-- Google Fonts: Nunito & Plus Jakarta Sans (Yumuşak Modern Başlıklar) + JetBrains Mono (Sayılar & JSON) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -325,6 +326,9 @@
     #about, body.on-about main { display: none !important; }
     body.on-about #about { display: block !important; }
 
+    .logo-dark, html.dark .logo-light { display: none; }
+    html.dark .logo-dark { display: block; }
+
     .theme-toggle {
       position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 40;
       width: 52px; height: 52px; border-radius: 9999px; font-size: 22px;
@@ -507,44 +511,9 @@
 
       <!-- Sol: Sevilen Caloriq Geometrik Q + Yaprak/Veri Düğümü 3D Rozeti -->
       <a href="#" class="flex items-center gap-3.5 group focus:outline-none">
-        <div
-          class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3"
-          style="background: linear-gradient(145deg, #1E2440 0%, #2D3561 100%); box-shadow: 0 10px 20px rgba(30, 36, 64, 0.25), inset 2px 2px 5px rgba(255, 255, 255, 0.28);"
-        >
-          <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="caloriqPlayfulRing" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#38BDF8" />
-                <stop offset="50%" stop-color="#8B5CF6" />
-                <stop offset="100%" stop-color="#FF6B8B" />
-              </linearGradient>
-              <linearGradient id="caloriqPlayfulLeaf" x1="14" y1="8" x2="29" y2="28" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#34D399" />
-                <stop offset="100%" stop-color="#FBBF24" />
-              </linearGradient>
-            </defs>
-            <!-- Dış Q Halkası -->
-            <path
-              d="M27.8 22.8C29.2 20.5 30 17.8 30 15C30 8.37258 24.6274 3 18 3C11.3726 3 6 8.37258 6 15C6 21.6274 11.3726 27 18 27C20.2 27 22.25 26.4 24 25.35"
-              stroke="url(#caloriqPlayfulRing)"
-              stroke-width="3.3"
-              stroke-linecap="round"
-            />
-            <!-- Q Kuyruğu & Akıllı Veri Düğümü -->
-            <path
-              d="M22.5 22.5L30.5 30.5"
-              stroke="url(#caloriqPlayfulLeaf)"
-              stroke-width="3.3"
-              stroke-linecap="round"
-            />
-            <circle cx="30.5" cy="30.5" r="2.5" fill="#FF6B8B" />
-            <!-- Merkez Botanik Yaprak / IQ Kıvılcımı -->
-            <path
-              d="M18 9.2C14.8 11.8 13.5 15.2 15.6 18.2C17.2 20.4 20.3 20.1 21.8 17.8C23.3 15.4 21.6 11.5 18 9.2Z"
-              fill="url(#caloriqPlayfulLeaf)"
-            />
-            <circle cx="18" cy="15.2" r="1.4" fill="#1E2440" />
-          </svg>
+        <div class="w-12 h-12 shrink-0 transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3" style="border-radius:12px;box-shadow:0 10px 20px rgba(30,36,64,.25)">
+          <img class="logo-light w-12 h-12" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjE3IiB5MT0iMCIgeDI9IjQzIiB5Mj0iMCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzM4QkRGOCIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiM4QjVDRjYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGRjZCOEIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiNGMkY0RkYiLz4KPHBhdGggZD0iTTQ1LjUgMTcuMiBBMjEgMjEgMCAxIDAgNDUuNSA0Mi44IiBmaWxsPSJub25lIiBzdHJva2U9IiMxRTI0NDAiIHN0cm9rZS13aWR0aD0iNi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBhdGggZD0iTTQ1LjUgNDIuOCBMNTUgNTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFFMjQ0MCIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2cpIiBzdHJva2Utd2lkdGg9IjQuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KPHBhdGggZD0iTTIxIDI3IFYzOSIvPjxjaXJjbGUgY3g9IjM0IiBjeT0iMzIuNSIgcj0iNS44Ii8+PHBhdGggZD0iTTM5LjggMjcgVjQ0Ii8+PC9nPgo8Y2lyY2xlIGN4PSIyMSIgY3k9IjIwLjUiIHI9IjMiIGZpbGw9InVybCgjZykiLz4KPC9zdmc+">
+          <img class="logo-dark w-12 h-12" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjE3IiB5MT0iMCIgeDI9IjQzIiB5Mj0iMCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzM4QkRGOCIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiM4QjVDRjYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGRjZCOEIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMxRTI0NDAiLz4KPHBhdGggZD0iTTQ1LjUgMTcuMiBBMjEgMjEgMCAxIDAgNDUuNSA0Mi44IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBhdGggZD0iTTQ1LjUgNDIuOCBMNTUgNTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2cpIiBzdHJva2Utd2lkdGg9IjQuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KPHBhdGggZD0iTTIxIDI3IFYzOSIvPjxjaXJjbGUgY3g9IjM0IiBjeT0iMzIuNSIgcj0iNS44Ii8+PHBhdGggZD0iTTM5LjggMjcgVjQ0Ii8+PC9nPgo8Y2lyY2xlIGN4PSIyMSIgY3k9IjIwLjUiIHI9IjMiIGZpbGw9InVybCgjZykiLz4KPC9zdmc+">
         </div>
 
         <div>
@@ -3581,6 +3550,17 @@ Muzlu dondurma|Dünya|muz,kakao`.split('\n').map((l) => { const [name, kitchen, 
         analyzeNutrition(text);
         $('sonuc').scrollIntoView({ behavior: 'smooth' });
       };
+    })();
+  </script>
+  <script>
+    (() => {
+      const icons = { light: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjE3IiB5MT0iMCIgeDI9IjQzIiB5Mj0iMCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzM4QkRGOCIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiM4QjVDRjYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGRjZCOEIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiNGMkY0RkYiLz4KPHBhdGggZD0iTTQ1LjUgMTcuMiBBMjEgMjEgMCAxIDAgNDUuNSA0Mi44IiBmaWxsPSJub25lIiBzdHJva2U9IiMxRTI0NDAiIHN0cm9rZS13aWR0aD0iNi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBhdGggZD0iTTQ1LjUgNDIuOCBMNTUgNTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFFMjQ0MCIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2cpIiBzdHJva2Utd2lkdGg9IjQuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KPHBhdGggZD0iTTIxIDI3IFYzOSIvPjxjaXJjbGUgY3g9IjM0IiBjeT0iMzIuNSIgcj0iNS44Ii8+PHBhdGggZD0iTTM5LjggMjcgVjQ0Ii8+PC9nPgo8Y2lyY2xlIGN4PSIyMSIgY3k9IjIwLjUiIHI9IjMiIGZpbGw9InVybCgjZykiLz4KPC9zdmc+', dark: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjE3IiB5MT0iMCIgeDI9IjQzIiB5Mj0iMCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzM4QkRGOCIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiM4QjVDRjYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGRjZCOEIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMxRTI0NDAiLz4KPHBhdGggZD0iTTQ1LjUgMTcuMiBBMjEgMjEgMCAxIDAgNDUuNSA0Mi44IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBhdGggZD0iTTQ1LjUgNDIuOCBMNTUgNTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2cpIiBzdHJva2Utd2lkdGg9IjQuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KPHBhdGggZD0iTTIxIDI3IFYzOSIvPjxjaXJjbGUgY3g9IjM0IiBjeT0iMzIuNSIgcj0iNS44Ii8+PHBhdGggZD0iTTM5LjggMjcgVjQ0Ii8+PC9nPgo8Y2lyY2xlIGN4PSIyMSIgY3k9IjIwLjUiIHI9IjMiIGZpbGw9InVybCgjZykiLz4KPC9zdmc+' };
+      const icon = () => { document.getElementById('favicon').href = document.documentElement.classList.contains('dark') ? icons.dark : icons.light; };
+      new MutationObserver(icon).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      icon();
+      // Başka sekmeye geçince hatırlatma
+      const title = document.title;
+      document.addEventListener('visibilitychange', () => { document.title = document.hidden ? '💧 Su içmeyi unutma!' : title; });
     })();
   </script>
 </body>
