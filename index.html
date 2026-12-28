@@ -1703,6 +1703,45 @@
       } catch (_) { return ''; }
     }
 
+    // Türk yemekleri: tarife göre değişen YAKLAŞIK değerler
+    // ad: [1 porsiyon/adet gramı, 100 g için kcal, protein, yağ, karbonhidrat, lif]
+    const TR_DISHES = {
+      'mantı': [250,190,8,7,24,1.5], 'börek': [120,300,8,17,28,1.5], 'lahmacun': [130,230,10,7,31,2], 'pide': [250,260,12,9,33,2],
+      'döner': [150,230,19,15,4,0.5], 'iskender': [350,200,11,11,14,1], 'menemen': [200,100,5,7,4,1], 'mercimek çorbası': [250,60,3,2,8,1.5],
+      'sarma': [20,180,3,9,22,3], 'dolma': [70,150,3,7,19,2], 'karnıyarık': [250,130,6,9,7,2.5], 'kuru fasulye yemeği': [250,120,6,4,15,5],
+      'çiğ köfte': [150,190,5,4,35,6], 'gözleme': [200,250,9,9,33,2], 'poğaça': [80,350,8,17,42,2], 'baklava': [40,430,6,23,50,2],
+      'sütlaç': [200,130,3.5,3,23,0.2], 'künefe': [150,330,7,16,40,1],
+    };
+    // Tek tek değeri olmayan yemekler için TÜR TAHMİNİ: [kalıp, porsiyon g, 100 g: kcal, protein, yağ, karbonhidrat, lif]
+    const TR_TYPES = [
+      ['tatlı|helva|baklava|kadayıf|revani|lokma|şöbiyet|güllaç|aşure|keşkül|kazandibi|supangle|zerde|paluze|höşmerim|cezerye|pişmaniye|hasude|kavut|orcik|nevzine|şekerpare|kalburabastı|dilber dudağı|bülbül yuvası|saray sarması|pepeçura', 120, 300,4,11,47,1.5],
+      ['çorba(sı)?|aşı|lebeniye', 250, 60,3,2,8,1],
+      ['salata(sı)?|tarator|cacık|haydari|humus|ezme(si)?|fava|muhammara|babagannuş|kısır|şakşuka|börülcesi|atom|piyaz', 150, 120,3,7,11,3],
+      ['börek|böreği|pide(si)?|etli ekme(k|ği)|çemenli ekme(k|ği)|mısır ekme(k|ği)|poğaça|açma|boyoz|katmer|bazlama|pişi|bişi|nokul(u)?|kömbe|kete|cantık|gözleme|feselli|patila|lalanga|hıtap', 150, 290,9,13,35,2],
+      ['mantı(sı)?|hıngel|fırın makarna|kesme makarna|erişte', 250, 180,7,6,25,1.5],
+      ['pilav(ı)?|keşkek|herse', 200, 170,4,5,27,1.5],
+      ['köfte(si)?|oruk|irok|ikbebet', 150, 230,15,14,12,1.5],
+      ['kebab(ı)?|kebap|şiş|kavurma(sı)?|ciğer(i)?|büryan(ı)?|tandır|incik|pirzola|kaburga|döner', 180, 220,18,15,4,1],
+      ['dolma(sı)?|sarma(sı)?|mumbar|şırdan|bumbar', 180, 160,5,8,18,2.5],
+      ['hamsi|levrek|çupra|palamut|lüfer|istavrit|sardalya|kalkan|mezgit|tekir|barbun|lakerda|kalamar|karides|ahtapot', 180, 180,20,10,3,0],
+      ['yemeği|yahni(si)?|güveç|türlü|musakka|sote|kapama|oturtma|mücver(i)?|borani(si)?|kalye|tirit|tava(sı)?|mıhlama|kuymak|çılbır|sucuklu yumurta|pastırmalı yumurta|kıymalı yumurta', 250, 130,7,7,10,2.5],
+    ];
+    function dishItem(part) {
+      const hit = Object.entries(TR_DISHES).filter(([n]) => part.name.includes(n)).sort((a, b) => b[0].length - a[0].length)[0];
+      const type = hit ? null : TR_TYPES.find(([re]) => new RegExp(`(^| )(${re})($| )`).test(part.name));
+      if (!hit && !type) return null;
+      const [piece, ...v] = hit ? hit[1] : type.slice(1);
+      // parseMeal bilinmeyen besinde 100 g varsayar; gram yazılmadıysa porsiyon gramını kullan
+      const hasUnit = /\d\s*(kg|g|gr|gram)(?![a-zçğıöşü])/.test(part.raw);
+      const num = part.raw.match(/\d+([.,]\d+)?/);
+      const qty = num ? parseFloat(num[0].replace(',', '.')) : part.raw.includes('yarım') ? 0.5 : ({ iki: 2, 'üç': 3, 'dört': 4, 'beş': 5 })[part.raw.split(' ')[0]] || 1;
+      const grams = hasUnit ? part.grams : qty * piece;
+      const item = { name: type ? `${part.name} (tahmini)` : part.name, serving_size_g: round1(grams) };
+      for (const k of Object.keys(USDA_IDS)) item[k] = 0;
+      ['calories','protein_g','fat_total_g','carbohydrates_total_g','fiber_g'].forEach((k, i) => { item[k] = round1(v[i] * grams / 100); });
+      return item;
+    }
+
     async function fetchUsda(text, key) {
       const items = [], unknown = [];
       let status = 200;
@@ -1719,6 +1758,8 @@
           .sort((x, y) => x.description.length - y.description.length)[0];
       };
       for (const part of parseMeal(text)) {
+        const dish = dishItem(part);
+        if (dish) { items.push(dish); continue; }
         let food = await search(part.query);
         if (!food) {
           const english = await translateTr(part.name);
