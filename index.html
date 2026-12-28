@@ -1265,6 +1265,9 @@
         <h2 class="font-display text-xl font-black text-ink">⚖️ Akıllı Terazi</h2>
         <div class="flex gap-2"><button type="button" data-m="protein_g" class="clay-btn px-4 py-2 rounded-full">Protein</button><button type="button" data-m="fiber_g" class="clay-btn px-4 py-2 rounded-full">Lif</button></div>
       </div>
+      <label class="flex items-center justify-center gap-2 mt-4 text-sm font-bold text-mutedInk">Öğün hedefin
+        <input id="scaleGoal" type="number" min="1" max="300" inputmode="numeric" class="clay-recessed w-24 px-3 py-2 rounded-2xl text-center text-ink outline-none"> gram
+      </label>
       <div class="scale-stage">
         <div class="scale-post"></div>
         <div id="beam" class="scale-beam">
@@ -2920,7 +2923,10 @@
       function draw() {
         const items = appState.baseItems;
         const mine = items.reduce((t, i) => t + (Number(i[metric]) || 0), 0) * appState.portionMultiplier;
-        const goal = metric === 'protein_g' ? Math.round(appState.dailyGoal * 0.2 / 4 / 3) : 9;
+        let saved = 0;
+        try { saved = Number(localStorage.getItem(`caloriq_scale_${metric}`)); } catch (_) {}
+        const goal = saved > 0 ? saved : metric === 'protein_g' ? Math.round(appState.dailyGoal * 0.2 / 4 / 3) : 9;
+        $('scaleGoal').value = goal;
         const gap = goal - mine;
         const tilt = Math.max(-14, Math.min(14, (gap / goal) * 14));
         $('beam').style.transform = `rotate(${tilt}deg)`;
@@ -2961,6 +2967,11 @@
           btn.disabled = false;
         }
       }
+      $('scaleGoal').onchange = () => {
+        const v = Math.min(300, Math.round(Number($('scaleGoal').value)));
+        try { v > 0 ? localStorage.setItem(`caloriq_scale_${metric}`, v) : localStorage.removeItem(`caloriq_scale_${metric}`); } catch (_) {}
+        draw();
+      };
       const orig = renderAllVisuals;
       renderAllVisuals = (...args) => { orig(...args); draw(); };
       document.querySelectorAll('#scale [data-m]').forEach((b) => { b.onclick = () => { metric = b.dataset.m; draw(); }; });
