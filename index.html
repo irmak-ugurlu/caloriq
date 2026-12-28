@@ -3226,7 +3226,7 @@
         [/tavuk|(^| )et( |$)|köfte|kıyma|balık|somon|hindi|chicken|beef|salmon|fish/, 100, 'avuç içi'],
         [/pilav|pirinç|makarna|bulgur|yulaf|mercimek|nohut|rice|pasta|oat/, 150, 'yumruk'],
         [/süt|ayran|kahve|çay|yoğurt|milk|yogurt/, 200, 'su bardağı'],
-        [/peynir|kaşar|cheese/, 30, 'iki parmak'],
+        [/peynir|kaşar|cheese/, 30, 'dilim (kibrit kutusu kadar)'],
       ];
       const TR_NAMES = { 'lentil soup': 'mercimek çorbası', 'eggs': 'yumurta', 'egg': 'yumurta', 'chicken breast': 'tavuk göğsü', 'chicken': 'tavuk',
         'rice': 'pirinç pilavı', 'banana': 'muz', 'apple': 'elma', 'avocado': 'avokado', 'yogurt': 'yoğurt', 'milk': 'süt', 'bread': 'ekmek',
@@ -3339,9 +3339,9 @@
       // Kapla ölçülmeyenler: [kalıp, 1 birimin gramı, birim]
       const PIECES = [
         [/yumurta/, 50, 'adet'], [/ekmek/, 30, 'dilim'], [/tavuk|köfte|kıyma|balık|somon|hindi|(^| )et($| )/, 100, 'avuç içi'],
-        [/peynir|kaşar/, 30, 'iki parmak'], [/muz/, 118, 'adet'], [/elma|armut|portakal/, 160, 'adet'], [/domates/, 120, 'adet'], [/patates/, 170, 'adet'],
+        [/peynir|kaşar/, 30, 'dilim (kibrit kutusu kadar)'], [/muz/, 118, 'adet'], [/elma|armut|portakal/, 160, 'adet'], [/domates/, 120, 'adet'], [/patates/, 170, 'adet'],
       ];
-      const half = (v) => (v < 0.25 ? 'çeyrekten az' : String(Math.round(v * 4) / 4).replace('.', ','));
+      const half = (v) => (v < 0.25 ? 'çeyrekten az' : String(Math.max(0.5, Math.round(v * 2) / 2)).replace('.', ','));
       $('msForm').onsubmit = (e) => {
         e.preventDefault();
         $('msOut').textContent = '';
@@ -3363,7 +3363,7 @@
             text = piece ? `${name}: ${qty || 1} ${piece[2]} ≈ ${Math.round((qty || 1) * piece[1])} g`
               : `${name}: ${CUPS.map(([u, ml]) => `1 ${u} ≈ ${Math.round(ml * d[1])} g`).join(' · ')}`;
           } else {
-            text = piece ? `${name}: ${Math.round(grams)} g ≈ ${half(grams / piece[1])} ${piece[2]}`
+            text = piece ? `${name}: ${Math.round(grams)} g, yaklaşık ${half(grams / piece[1])} ${piece[2]}`
               : `${name}: ${Math.round(grams)} g ≈ ${half(grams / (200 * d[1]))} su bardağı = ${half(grams / (100 * d[1]))} çay bardağı = ${half(grams / (15 * d[1]))} yemek kaşığı`;
           }
           const row = document.createElement('div');
