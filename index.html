@@ -305,6 +305,17 @@
 
     #authModal.hidden { display: none !important; }
 
+    .scale-stage { position: relative; height: 210px; max-width: 520px; margin: 12px auto; }
+    .scale-post { position: absolute; left: 50%; top: 45px; width: 18px; height: 155px; margin-left: -9px; border-radius: 12px; background: linear-gradient(90deg,#A78BFA,#6366F1); box-shadow: 0 10px 18px rgba(99,102,241,.35); }
+    .scale-beam { position: absolute; left: 12%; right: 12%; top: 45px; height: 14px; border-radius: 10px; background: linear-gradient(180deg,#C4B5FD,#7C3AED); transition: transform .8s cubic-bezier(.3,1.6,.5,1); }
+    .scale-pan { position: absolute; top: 14px; width: 108px; margin-left: -54px; transform-origin: 50% 0; transition: transform .8s cubic-bezier(.3,1.6,.5,1); }
+    .scale-pan.left { left: 0; } .scale-pan.right { left: 100%; }
+    .pan-load { display: flex; flex-direction: column; align-items: center; margin-top: 14px; padding: 10px 6px; border-radius: 18px 18px 50px 50px; background: linear-gradient(145deg,#FF9A8B,#FF6A88); color: #fff; box-shadow: 0 12px 20px rgba(255,106,136,.35), inset 3px 3px 8px rgba(255,255,255,.45); }
+    .scale-pan.right .pan-load { background: linear-gradient(145deg,#6EE7B7,#10B981); }
+    .mascot { width: 68px; height: 68px; flex: none; border-radius: 45% 45% 40% 40%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(145deg,#FDE68A,#FBBF24); color: #1E2440; font-weight: 900; box-shadow: 0 10px 18px rgba(251,191,36,.4), inset 4px 4px 10px rgba(255,255,255,.6); }
+    .mascot i { width: 22px; height: 11px; border-radius: 0 0 22px 22px; background: #1E2440; }
+    .mascot.happy { background: linear-gradient(145deg,#A7F3D0,#34D399); }
+
     .theme-toggle {
       position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 40;
       width: 52px; height: 52px; border-radius: 9999px; font-size: 22px;
@@ -1247,6 +1258,23 @@
 }</pre>
           </div>
         </div>
+      </div>
+    </section>
+    <section id="scale" class="clay-card p-5 sm:p-7" style="border-radius:26px">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="font-display text-xl font-black text-ink">⚖️ Akıllı Terazi</h2>
+        <div class="flex gap-2"><button type="button" data-m="protein_g" class="clay-btn px-4 py-2 rounded-full">Protein</button><button type="button" data-m="fiber_g" class="clay-btn px-4 py-2 rounded-full">Lif</button></div>
+      </div>
+      <div class="scale-stage">
+        <div class="scale-post"></div>
+        <div id="beam" class="scale-beam">
+          <div class="scale-pan left"><div class="pan-load">🍽️<b id="mineVal">0 g</b><small>Tabağın</small></div></div>
+          <div class="scale-pan right"><div class="pan-load">🎯<b id="goalVal">0 g</b><small>Hedef öğün</small></div></div>
+        </div>
+      </div>
+      <div class="flex items-start gap-3">
+        <div id="mascot" class="mascot"><span>• •</span><i></i></div>
+        <div class="flex-1"><p id="mascotSay" class="font-bold text-ink"></p><div id="tips" class="flex flex-wrap gap-2 mt-2"></div></div>
       </div>
     </section>
   </main>
@@ -2881,6 +2909,62 @@
           clearInterval(tick);
         }
       };
+    })();
+  </script>
+  <script>
+    (() => {
+      // Önerilerde yaklaşık 100 g değerleri; eklenen besinin gerçek değeri USDA'dan gelir
+      const FOODS = { protein_g: [['tavuk',31],['ton balığı',25],['yumurta',12.6],['mercimek',9]], fiber_g: [['yulaf',10],['mercimek',7.9],['nohut',7.6],['elma',2.4]] };
+      let metric = 'protein_g';
+      const $ = (id) => document.getElementById(id);
+      function draw() {
+        const items = appState.baseItems;
+        const mine = items.reduce((t, i) => t + (Number(i[metric]) || 0), 0) * appState.portionMultiplier;
+        const goal = metric === 'protein_g' ? Math.round(appState.dailyGoal * 0.2 / 4 / 3) : 9;
+        const gap = goal - mine;
+        const tilt = Math.max(-14, Math.min(14, (gap / goal) * 14));
+        $('beam').style.transform = `rotate(${tilt}deg)`;
+        document.querySelectorAll('.scale-pan').forEach((p) => { p.style.transform = `rotate(${-tilt}deg)`; });
+        $('mineVal').textContent = `${Math.round(mine)} g`;
+        $('goalVal').textContent = `${goal} g`;
+        document.querySelectorAll('#scale [data-m]').forEach((b) => b.classList.toggle('clay-btn-violet', b.dataset.m === metric));
+        const done = gap <= goal * 0.1;
+        const label = metric === 'protein_g' ? 'protein' : 'lif';
+        $('mascot').classList.toggle('happy', done);
+        $('tips').textContent = '';
+        if (!items.length) { $('mascotSay').textContent = 'Önce bir öğün analiz et, tartalım!'; return; }
+        $('mascotSay').textContent = done ? `Harika, ${label} hedefine ulaştın! 🎉` : `${Math.round(gap)} g ${label} daha eklersek dengelenir. Birini seç:`;
+        if (done) return;
+        for (const [name, per100] of FOODS[metric]) {
+          const grams = Math.min(250, Math.ceil(gap / per100 * 10) * 10);
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'clay-btn-pill-white px-3 py-2 rounded-full text-sm font-bold';
+          b.textContent = `+ ${grams} g ${name}`;
+          b.onclick = () => add(`${grams}g ${name}`, b);
+          $('tips').appendChild(b);
+        }
+      }
+      async function add(text, btn) {
+        btn.disabled = true;
+        try {
+          const data = appState.demoMode ? demoFromTurkish(text) : await fetchUsda(text, appState.apiKey);
+          if (!data.items.length) throw new Error('boş');
+          const m = appState.portionMultiplier;
+          for (const item of data.items) {
+            for (const k of Object.keys(item)) if (typeof item[k] === 'number') item[k] = item[k] / m;
+            appState.baseItems.push(item);
+          }
+          renderAllVisuals();
+        } catch (_) {
+          showToast('Besin eklenemedi, tekrar dene.', 'warning');
+          btn.disabled = false;
+        }
+      }
+      const orig = renderAllVisuals;
+      renderAllVisuals = (...args) => { orig(...args); draw(); };
+      document.querySelectorAll('#scale [data-m]').forEach((b) => { b.onclick = () => { metric = b.dataset.m; draw(); }; });
+      window.addEventListener('DOMContentLoaded', draw);
     })();
   </script>
 </body>
