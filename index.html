@@ -1325,6 +1325,7 @@
       </div>
       <div>
         <h2 class="font-display text-xl font-black text-ink mb-3">🔌 Kullanılan Servisler (hepsi ücretsiz)</h2>
+        <p class="text-sm text-mutedInk mb-3">MyMemory çeviri API’si: sözlükte olmayan Türkçe besin adlarını İngilizceye çevirir; anahtarsız, ücretsiz ve günlük kullanım sınırı vardır.</p>
         <div class="grid sm:grid-cols-3 gap-3">
           <div class="clay-subtile p-4 rounded-2xl"><h3 class="font-display font-black text-ink mb-1">USDA FoodData Central API</h3><p class="text-sm text-mutedInk leading-relaxed">ABD Tarım Bakanlığı’nın besin veritabanı. Ücretsiz anahtarla saatte 1.000 istek; veriler kamuya açık (CC0).</p></div><div class="clay-subtile p-4 rounded-2xl"><h3 class="font-display font-black text-ink mb-1">Supabase API</h3><p class="text-sm text-mutedInk leading-relaxed">Üye olma, giriş ve veritabanı. Ücretsiz plan kullanılıyor; her kullanıcı yalnızca kendi kaydını görebilir (RLS).</p></div><div class="clay-subtile p-4 rounded-2xl"><h3 class="font-display font-black text-ink mb-1">Cloudflare Workers</h3><p class="text-sm text-mutedInk leading-relaxed">USDA anahtarını tarayıcıdan gizleyen küçük sunucu kodu. Ücretsiz plan kullanılıyor.</p></div>
         </div>
@@ -1640,6 +1641,14 @@
       ['avokado','avocado raw',150],['yulaf','oats',40],['zeytinyağı','oil olive',14],['tereyağı','butter salted',14],['zeytin','olives',4],['bal','honey',21],
       ['somon','salmon cooked',150],['ton balığı','tuna canned',100],['kıyma|köfte','beef ground cooked',100],['mercimek','lentils cooked',198],
       ['nohut','chickpeas cooked',164],['patates','potato boiled',170],['ceviz','walnuts',5],['badem','almonds',1.2],
+      ['armut','pears raw',178],['çilek','strawberries raw',12],['karpuz','watermelon raw',280],['kavun','melons cantaloupe raw',160],['üzüm','grapes raw',5],
+      ['kiraz','cherries raw',8],['şeftali','peaches raw',150],['kayısı','apricots raw',35],['mandalina','tangerines raw',88],['kivi','kiwifruit raw',75],
+      ['havuç','carrots raw',61],['soğan','onions raw',110],['biber','peppers sweet raw',120],['patlıcan','eggplant cooked',200],['kabak','squash zucchini cooked',180],
+      ['ıspanak','spinach cooked',180],['brokoli','broccoli cooked',150],['marul','lettuce raw',100],['mantar','mushrooms raw',70],['mısır','corn cooked',150],
+      ['fasulye|kuru fasulye','beans white cooked',180],['bezelye','peas cooked',160],['fındık','hazelnuts',1],['fıstık','peanuts',1],['fıstık ezmesi','peanut butter',16],
+      ['şeker','sugars granulated',4],['çikolata','chocolate milk candies',40],['bisküvi','cookie butter',8],['simit','bagel',100],['ayran','buttermilk',200],
+      ['kahve','coffee brewed',240],['çay','tea brewed black',200],['sucuk','sausage beef',15],['sosis','frankfurter',45],['hindi','turkey breast cooked',100],
+      ['balık','fish cooked',150],['pizza','pizza cheese',107],['hamburger','hamburger bun plain',150],['dondurma','ice cream vanilla',65],
     ];
     const WORD_NUMS = { 'yarım': 0.5, 'half': 0.5, 'çeyrek': 0.25, 'quarter': 0.25, 'bir': 1, 'iki': 2, 'üç': 3, 'dört': 4, 'beş': 5, 'a': 1, 'an': 1 };
     const UNIT_G = { 'kg': 1000, 'gram': 1, 'gr': 1, 'g': 1, 'ml': 1, 'oz': 28.35, 'su bardağı': 200, 'bardak': 200, 'cups': 180, 'cup': 180, 'kase': 240, 'bowl': 240,
@@ -1678,20 +1687,36 @@
     const USDA_IDS = { calories: 1008, protein_g: 1003, fat_total_g: 1004, carbohydrates_total_g: 1005, fiber_g: 1079, sugar_g: 2000,
       fat_saturated_g: 1258, sodium_mg: 1093, potassium_mg: 1092, cholesterol_mg: 1253 };
 
+    // Sözlükte olmayan Türkçe adlar için ücretsiz MyMemory çevirisi
+    async function translateTr(name) {
+      try {
+        const res = await fetch(`https://api.mymemory.translated.net/get?langpair=tr|en&q=${encodeURIComponent(name)}`);
+        const out = (await res.json())?.responseData?.translatedText || '';
+        return out.toLowerCase().replace(/[^a-z ]/g, ' ').replace(/^\s*(a|an|the) /, '').replace(/\s+/g, ' ').trim();
+      } catch (_) { return ''; }
+    }
+
     async function fetchUsda(text, key) {
       const items = [], unknown = [];
       let status = 200;
-      for (const part of parseMeal(text)) {
-        if (!part.query) { unknown.push(part.raw); continue; }
-        const res = await fetch(USDA_URL + encodeURIComponent(part.query));
+      const search = async (query) => {
+        if (!query) return null;
+        const res = await fetch(USDA_URL + encodeURIComponent(query));
         status = res.status;
         if (status === 401 || status === 403) throw new Error('INVALID_API_KEY');
         if (status === 429) throw new Error('RATE_LIMIT');
         if (!res.ok) throw new Error(`HTTP_${status}`);
-        const words = part.query.split(/\s+/).map((w) => w.replace(/s$/, ''));
-        const food = ((await res.json()).foods || [])
+        const words = query.split(/\s+/).map((w) => w.replace(/(es|s)$/, ''));
+        return ((await res.json()).foods || [])
           .filter((f) => words.every((w) => f.description.toLowerCase().includes(w)))
-          .sort((a, b) => a.description.length - b.description.length)[0];
+          .sort((x, y) => x.description.length - y.description.length)[0];
+      };
+      for (const part of parseMeal(text)) {
+        let food = await search(part.query);
+        if (!food) {
+          const english = await translateTr(part.name);
+          if (english && english !== part.query) food = await search(english);
+        }
         if (!food) { unknown.push(part.raw); continue; }
         const item = { name: part.name, usda_name: food.description, serving_size_g: round1(part.grams) };
         for (const [field, id] of Object.entries(USDA_IDS)) {
