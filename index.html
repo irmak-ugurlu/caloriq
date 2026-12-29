@@ -1796,7 +1796,7 @@
     const TR_DISHES = {
       'mantı': [250,190,8,7,24,1.5], 'börek': [120,300,8,17,28,1.5], 'lahmacun': [130,230,10,7,31,2], 'pide': [250,260,12,9,33,2],
       'döner': [150,230,19,15,4,0.5], 'iskender': [350,200,11,11,14,1], 'menemen': [200,100,5,7,4,1], 'mercimek çorbası': [250,60,3,2,8,1.5],
-      'sarma': [20,180,3,9,22,3], 'dolma': [70,150,3,7,19,2], 'karnıyarık': [250,130,6,9,7,2.5], 'kuru fasulye yemeği': [250,120,6,4,15,5],
+      'yaprak sarma': [20,180,3,9,22,3], 'dolma': [70,150,3,7,19,2], 'karnıyarık': [250,130,6,9,7,2.5], 'kuru fasulye yemeği': [250,120,6,4,15,5],
       'çiğ köfte': [150,190,5,4,35,6], 'gözleme': [200,250,9,9,33,2], 'poğaça': [80,350,8,17,42,2], 'baklava': [40,430,6,23,50,2],
       'sütlaç': [200,130,3.5,3,23,0.2], 'künefe': [150,330,7,16,40,1],
     };
@@ -1956,9 +1956,334 @@
       ['hamsi|levrek|çupra|palamut|lüfer|istavrit|sardalya|kalkan|mezgit|tekir|barbun|lakerda|kalamar|karides|ahtapot', 180, 180,20,10,3,0],
       ['yemeği|yahni(si)?|güveç|türlü|musakka|sote|kapama|oturtma|mücver(i)?|borani(si)?|kalye|tirit|tava(sı)?|mıhlama|kuymak|çılbır|sucuklu yumurta|pastırmalı yumurta|kıymalı yumurta', 250, 130,7,7,10,2.5],
     ];
+    // Ek tarifler: ad|mutfak|malzemeler|tür. Tür, analizde kullanılan yaklaşık değeri belirler
+    const MORE_RECIPES = `Düğün çorbası|Türk|et,yoğurt,yumurta,un|C
+Lahana çorbası|Türk|lahana,soğan,salça|C
+Toyga çorbası|Türk|yoğurt,buğday,nane|C
+İşkembe çorbası|Türk|işkembe,sarımsak,un|C
+Kelle paça çorbası|Türk|paça,sarımsak,un|C
+Analı kızlı|Türk|bulgur,kıyma,nohut,salça|C
+Yüksük çorbası|Türk|un,kıyma,nohut,salça|C
+Arabaşı çorbası|Türk|tavuk,un,salça|C
+Alaca çorba|Türk|mercimek,nohut,buğday,salça|C
+Lebeniye çorbası|Türk|yoğurt,pirinç,nohut,kıyma|C
+Köfteli şehriye çorbası|Türk|kıyma,şehriye,domates|C
+Sebze çorbası|Türk|patates,havuç,kabak,soğan|C
+Pırasa çorbası|Türk|pırasa,patates,süt|C
+Kereviz çorbası|Türk|kereviz,patates,süt|C
+Karnabahar çorbası|Türk|karnabahar,süt,un|C
+Bezelye çorbası|Dünya|bezelye,soğan,patates|C
+Kabak çorbası|Türk|kabak,soğan,süt|C
+Ispanak çorbası|Türk|ıspanak,süt,un|C
+Peynir çorbası|Dünya|peynir,süt,un|C
+Minestrone|İtalyan|domates,havuç,fasulye,makarna|C
+Borş çorbası|Rus|pancar,lahana,patates,et|C
+Ramen|Japon|noodle,yumurta,tavuk,soya sosu|C
+Miso çorbası|Japon|miso,tofu,yeşil soğan|C
+Tom yum|Tayland|karides,mantar,limon|C
+Pho|Vietnam|pirinç eriştesi,et,soğan|C
+Mısır çorbası|Çin|mısır,yumurta,tavuk|C
+Tas kebabı|Türk|et,soğan,domates|E
+Orman kebabı|Türk|et,patates,bezelye,havuç|E
+Çoban kavurma|Türk|et,biber,domates,soğan|E
+Et kavurma|Türk|et,tereyağı|E
+Hünkar beğendi|Türk|et,patlıcan,süt,un|E
+Ali Nazik|Türk|patlıcan,kıyma,yoğurt|E
+İskender kebap|Türk|et,pide,yoğurt,salça|E
+Adana kebap|Türk|kıyma,biber|E
+Urfa kebap|Türk|kıyma,soğan|E
+Şiş kebap|Türk|et,biber,domates|E
+Beyti kebap|Türk|kıyma,lavaş,yoğurt,salça|E
+Patlıcan kebabı|Türk|patlıcan,kıyma,domates|E
+Testi kebabı|Türk|et,soğan,biber,domates|E
+Kuzu tandır|Türk|et|E
+Kuzu güveç|Türk|et,patates,biber,domates|E
+Dalyan köfte|Türk|kıyma,yumurta,havuç,bezelye|E
+Izgara köfte|Türk|kıyma,soğan,ekmek|E
+İnegöl köfte|Türk|kıyma,soğan|E
+Tekirdağ köftesi|Türk|kıyma,ekmek,sarımsak|E
+Ekşili köfte|Türk|kıyma,pirinç,limon,yumurta|E
+İçli köfte|Türk|bulgur,kıyma,soğan,ceviz|E
+Çiğ köfte|Türk|bulgur,salça,soğan|E
+Terbiyeli köfte|Türk|kıyma,yoğurt,yumurta|E
+Kıymalı kabak yemeği|Türk|kabak,kıyma,domates|E
+Kabak dolması|Türk|kabak,kıyma,pirinç|E
+Lahana sarması|Türk|lahana,kıyma,pirinç|E
+Etli yaprak sarma|Türk|asma yaprağı,kıyma,pirinç|E
+Etli biber dolması|Türk|biber,kıyma,pirinç|E
+Patlıcan dolması|Türk|patlıcan,kıyma,pirinç|E
+Etli nohut|Türk|nohut,et,salça|E
+Etli kuru fasulye|Türk|fasulye,et,salça|E
+Etli taze fasulye|Türk|taze fasulye,et,domates|E
+Etli bamya|Türk|bamya,et,domates,limon|E
+Kapuska|Türk|lahana,kıyma,salça|E
+Arnavut ciğeri|Türk|ciğer,soğan,un|E
+Tavuk haşlama|Türk|tavuk,patates,havuç|E
+Tavuk güveç|Türk|tavuk,domates,biber,mantar|E
+Mantarlı tavuk|Türk|tavuk,mantar,soğan|E
+Kremalı tavuk|Dünya|tavuk,süt,un|E
+Fırında tavuk but|Türk|tavuk,salça,sarımsak|E
+Tavuk şiş|Türk|tavuk,biber,domates|E
+Tavuk şinitzel|Avusturya|tavuk,un,yumurta,ekmek|E
+Çerkez tavuğu|Türk|tavuk,ceviz,ekmek,sarımsak|E
+Tavuklu güveç|Türk|tavuk,patates,biber|E
+Beef stroganoff|Rus|et,mantar,soğan,yoğurt|E
+Macar gulaşı|Macar|et,soğan,biber,salça|E
+Biftek|Dünya|et|E
+Chili con carne|Meksika|kıyma,fasulye,domates,biber|E
+Taco|Meksika|lavaş,kıyma,domates,marul|E
+Burrito|Meksika|lavaş,pirinç,fasulye,kıyma|E
+Enchilada|Meksika|lavaş,tavuk,domates,peynir|E
+Nachos|Meksika|mısır cipsi,peynir,domates|E
+Moussaka|Yunan|patlıcan,kıyma,süt,un|E
+Souvlaki|Yunan|tavuk,yoğurt,limon|E
+Gyro|Yunan|tavuk,lavaş,yoğurt,domates|E
+Butter chicken|Hint|tavuk,domates,tereyağı,yoğurt|E
+Tikka masala|Hint|tavuk,yoğurt,domates,köri|E
+Biryani|Hint|pirinç,tavuk,soğan,yoğurt|E
+Tandoori tavuk|Hint|tavuk,yoğurt,limon|E
+Kung pao tavuk|Çin|tavuk,fıstık,biber,soya sosu|E
+Tatlı ekşi tavuk|Çin|tavuk,ananas,biber,soya sosu|E
+Mongolian beef|Çin|et,soya sosu,yeşil soğan|E
+Bulgogi|Kore|et,soya sosu,sarımsak|E
+Bibimbap|Kore|pirinç,yumurta,havuç,ıspanak|E
+Katsu curry|Japon|tavuk,pirinç,köri,ekmek|E
+Yakitori|Japon|tavuk,soya sosu|E
+Pad kra pao|Tayland|tavuk,fesleğen,sarımsak,pirinç|E
+Yeşil köri|Tayland|tavuk,hindistan cevizi sütü,köri|E
+Paella|İspanyol|pirinç,tavuk,karides,domates|E
+Coq au vin|Fransız|tavuk,mantar,soğan,havuç|E
+Boeuf bourguignon|Fransız|et,havuç,mantar,soğan|E
+Shepherd's pie|İngiliz|kıyma,patates,havuç,bezelye|E
+İsveç köftesi|İsveç|kıyma,süt,un,patates|E
+İmam bayıldı|Türk|patlıcan,soğan,domates,sarımsak|S
+Zeytinyağlı enginar|Türk|enginar,havuç,bezelye,patates|S
+Zeytinyağlı taze fasulye|Türk|taze fasulye,soğan,domates,şeker|S
+Zeytinyağlı pırasa|Türk|pırasa,havuç,pirinç,limon|S
+Zeytinyağlı barbunya|Türk|barbunya,havuç,soğan,domates|S
+Zeytinyağlı yaprak sarma|Türk|asma yaprağı,pirinç,soğan,limon|S
+Zeytinyağlı biber dolması|Türk|biber,pirinç,soğan,domates|S
+Zeytinyağlı lahana sarması|Türk|lahana,pirinç,soğan|S
+Zeytinyağlı bamya|Türk|bamya,domates,limon|S
+Zeytinyağlı brokoli|Türk|brokoli,limon,sarımsak|S
+Patlıcan kızartması|Türk|patlıcan,yoğurt,sarımsak|S
+Kabak kızartması|Türk|kabak,un,yoğurt|S
+Karnabahar kızartması|Türk|karnabahar,un,yumurta|S
+Biber kızartması|Türk|biber,domates,sarımsak|S
+Fırında sebze|Dünya|patates,havuç,kabak,biber|S
+Fırın patates|Dünya|patates|S
+Fırında karnabahar graten|Fransız|karnabahar,süt,un,peynir|S
+Patates graten|Fransız|patates,süt,peynir|S
+Brokoli graten|Fransız|brokoli,süt,un,peynir|S
+Ispanak graten|Fransız|ıspanak,süt,un,peynir|S
+Semizotu yemeği|Türk|semizotu,soğan,pirinç|S
+Pazı sarması|Türk|pazı,pirinç,soğan|S
+Kabak çiçeği dolması|Türk|kabak çiçeği,pirinç,soğan|S
+Mantar sote|Türk|mantar,biber,soğan|S
+Sebze sote|Çin|brokoli,havuç,biber,soya sosu|S
+Sebzeli köri|Hint|patates,karnabahar,bezelye,köri|S
+Aloo gobi|Hint|patates,karnabahar,köri|S
+Palak paneer|Hint|ıspanak,peynir,sarımsak|S
+Patlıcan parmigiana|İtalyan|patlıcan,domates,peynir|S
+Kumpir ev usulü|Türk|patates,tereyağı,peynir|S
+Baharatlı patates|Dünya|patates|S
+Mıkla|Türk|yumurta,tereyağı|S
+Yeşil mercimek yemeği|Türk|mercimek,soğan,salça|B
+Barbunya yemeği|Türk|barbunya,soğan,salça|B
+Börülce yemeği|Türk|börülce,soğan,domates|B
+Zeytinyağlı börülce|Türk|börülce,sarımsak,limon|B
+Fava|Türk|bakla,soğan,limon|B
+Mercimek salatası|Türk|mercimek,domates,maydanoz,limon|B
+Nohut salatası|Dünya|nohut,domates,salatalık,soğan|B
+Fasulye salatası|Dünya|fasulye,mısır,biber|B
+Chana masala|Hint|nohut,domates,soğan,köri|B
+Fırında fasulye|İngiliz|fasulye,domates,soğan|B
+Fasulye ezmesi|Meksika|fasulye,soğan,sarımsak|B
+Edamame|Japon|edamame|B
+İç pilav|Türk|pirinç,ciğer,fıstık,soğan|P
+Şehriyeli pirinç pilavı|Türk|pirinç,şehriye,tereyağı|P
+Meyhane pilavı|Türk|bulgur,domates,biber,soğan|P
+Mercimekli bulgur pilavı|Türk|bulgur,mercimek,soğan|P
+Sebzeli bulgur pilavı|Türk|bulgur,havuç,bezelye|P
+Keşkek|Türk|buğday,tavuk,tereyağı|P
+Perde pilavı|Türk|pirinç,tavuk,yufka,badem|P
+Özbek pilavı|Türk|pirinç,et,havuç|P
+Hamsili pilav|Türk|pirinç,hamsi,soğan|P
+Mantarlı pilav|Türk|pirinç,mantar|P
+Kayseri mantısı|Türk|un,kıyma,yoğurt,salça|P
+Sinop mantısı|Türk|un,kıyma,ceviz|P
+Erişte|Türk|erişte,peynir,ceviz|P
+Kıymalı makarna|Türk|makarna,kıyma,salça|P
+Peynirli makarna|Türk|makarna,peynir|P
+Salçalı makarna|Türk|makarna,salça|P
+Tavuklu makarna|Dünya|makarna,tavuk,süt|P
+Ton balıklı makarna|Dünya|makarna,ton balığı,domates|P
+Sebzeli makarna|Dünya|makarna,kabak,biber|P
+Makarna salatası|Dünya|makarna,mısır,yoğurt|P
+Carbonara|İtalyan|makarna,yumurta,peynir,sucuk|P
+Arabiata makarna|İtalyan|makarna,domates,sarımsak,biber|P
+Fettuccine Alfredo|İtalyan|makarna,süt,tereyağı,peynir|P
+Lazanya|İtalyan|lazanya yaprağı,kıyma,süt,peynir|P
+Gnocchi|İtalyan|patates,un,yumurta|P
+Ravioli|İtalyan|un,yumurta,peynir,ıspanak|P
+Aglio e olio|İtalyan|makarna,sarımsak,maydanoz|P
+Pad thai|Tayland|pirinç eriştesi,yumurta,tavuk,fıstık|P
+Sebzeli noodle|Asya|noodle,havuç,lahana,soya sosu|P
+Yakisoba|Japon|noodle,lahana,tavuk,soya sosu|P
+Suşi roll|Japon|pirinç,somon,salatalık,yosun|P
+Onigiri|Japon|pirinç,ton balığı,yosun|P
+Kimchi pilavı|Kore|pirinç,kimchi,yumurta|P
+Couscous salatası|Fas|kuskus,domates,salatalık|P
+Kuskus pilavı|Türk|kuskus,tereyağı|P
+Kinoa salatası|Dünya|kinoa,domates,salatalık,limon|P
+Su böreği|Türk|yufka,peynir,yumurta,tereyağı|H
+Kol böreği|Türk|yufka,kıyma,soğan|H
+Kıymalı börek|Türk|yufka,kıyma,soğan|H
+Peynirli börek|Türk|yufka,peynir,süt,yumurta|H
+Paçanga böreği|Türk|yufka,pastırma,peynir|H
+Çiğ börek|Türk|un,kıyma,soğan|H
+Talaş böreği|Türk|milföy,et,bezelye|H
+Kıymalı pide|Türk|un,kıyma,maya,domates|H
+Kaşarlı pide|Türk|un,peynir,maya|H
+Kuşbaşılı pide|Türk|un,et,biber,maya|H
+Lahmacun|Türk|un,kıyma,domates,biber|H
+Peynirli poğaça|Türk|un,peynir,yoğurt,maya|H
+Patatesli poğaça|Türk|un,patates,yoğurt,maya|H
+Açma|Türk|un,süt,maya,tereyağı|H
+Simit|Türk|un,maya,pekmez,susam|H
+Bazlama|Türk|un,yoğurt,maya|H
+Katmer|Türk|un,fıstık,kaymak|H
+Patatesli gözleme|Türk|un,patates,soğan|H
+Ispanaklı gözleme|Türk|un,ıspanak,peynir|H
+Tuzlu kurabiye|Türk|un,tereyağı,yumurta|H
+Tuzlu kek|Dünya|un,yumurta,peynir,zeytin|H
+Pizza karışık|İtalyan|un,maya,peynir,sucuk|H
+Focaccia|İtalyan|un,maya,biberiye|H
+Calzone|İtalyan|un,maya,peynir,domates|H
+Quiche|Fransız|un,yumurta,süt,peynir|H
+Kruvasan|Fransız|un,tereyağı,maya,süt|H
+Sarımsaklı ekmek|İtalyan|ekmek,tereyağı,sarımsak|H
+Naan|Hint|un,yoğurt,maya|H
+Samosa|Hint|un,patates,bezelye,köri|H
+Gyoza|Japon|un,kıyma,lahana,soya sosu|H
+Spring roll|Çin|yufka,havuç,lahana|H
+Empanada|Arjantin|un,kıyma,soğan|H
+Pretzel|Alman|un,maya,tereyağı|H
+Peynirli omlet|Fransız|yumurta,peynir,tereyağı|K
+Mantarlı omlet|Fransız|yumurta,mantar|K
+Sebzeli omlet|Dünya|yumurta,biber,domates|K
+Patatesli yumurta|Türk|yumurta,patates|K
+Kıymalı yumurta|Türk|yumurta,kıyma,soğan|K
+Pastırmalı yumurta|Türk|yumurta,pastırma|K
+Sahanda yumurta|Türk|yumurta,tereyağı|K
+Çırpılmış yumurta|Dünya|yumurta,süt|K
+Haşlanmış yumurta salatası|Dünya|yumurta,yoğurt,maydanoz|K
+Kuymak|Türk|mısır unu,peynir,tereyağı|K
+Peynir tava|Türk|peynir,un,yumurta|K
+Egg benedict|Amerikan|yumurta,ekmek,tereyağı,limon|K
+French toast|Fransız|ekmek,yumurta,süt|K
+Waffle|Belçika|un,süt,yumurta,tereyağı|K
+Granola kasesi|Dünya|yulaf,yoğurt,bal|K
+Chia puding|Dünya|chia,süt,bal|K
+Acai kasesi|Brezilya|acai,muz,yulaf|K
+Peanut butter toast|Amerikan|ekmek,fıstık ezmesi,muz|K
+Protein pankek|Dünya|yulaf,yumurta,muz|K
+Arap tost|Türk|lavaş,peynir,sucuk|K
+Mevsim salata|Türk|marul,domates,salatalık,havuç|L
+Gavurdağı salatası|Türk|domates,soğan,ceviz,biber|L
+Patates salatası|Türk|patates,soğan,maydanoz,limon|L
+Patlıcan ezmesi|Türk|patlıcan,yoğurt,sarımsak|L
+Acılı ezme|Türk|domates,biber,soğan,salça|L
+Muhammara|Türk|salça,ceviz,ekmek,sarımsak|L
+Babagannuş|Lübnan|patlıcan,tahin,sarımsak,limon|L
+Atom meze|Türk|yoğurt,biber,sarımsak|L
+Semizotu salatası|Türk|semizotu,yoğurt,sarımsak|L
+Lahana salatası|Türk|lahana,havuç,limon|L
+Roka salatası|İtalyan|roka,domates,peynir|L
+Amerikan salatası|Dünya|patates,havuç,bezelye,yoğurt|L
+Waldorf salatası|Amerikan|elma,kereviz,ceviz,yoğurt|L
+Coleslaw|Amerikan|lahana,havuç,yoğurt|L
+Nicoise salatası|Fransız|ton balığı,yumurta,patates,taze fasulye|L
+Fattoush|Lübnan|marul,domates,salatalık,ekmek|L
+Som tam|Tayland|yeşil papaya,fıstık,limon|L
+Ceviche|Peru|balık,limon,soğan|L
+Tzatziki|Yunan|yoğurt,salatalık,sarımsak|L
+Avokado salatası|Dünya|avokado,domates,limon|L
+Hamsi tava|Türk|hamsi,mısır unu|D
+Fırında somon|Dünya|somon,limon|D
+Levrek buğulama|Türk|levrek,domates,soğan,limon|D
+Izgara çupra|Türk|çupra,limon|D
+Balık köftesi|Türk|balık,patates,yumurta|D
+Karides güveç|Türk|karides,domates,biber,peynir|D
+Kalamar tava|Türk|kalamar,un|D
+Midye dolma|Türk|midye,pirinç,soğan|D
+Balık çorbası|Türk|balık,havuç,patates,limon|D
+Ton balıklı sandviç|Dünya|ekmek,ton balığı,marul|D
+Fish and chips|İngiliz|balık,patates,un|D
+Somon teriyaki|Japon|somon,soya sosu,bal|D
+Uskumru dolması|Türk|uskumru,soğan,ceviz|D
+Tavuk dürüm|Türk|lavaş,tavuk,marul,domates|F
+Et dürüm|Türk|lavaş,et,soğan,domates|F
+Köfte ekmek|Türk|ekmek,kıyma,soğan|F
+Balık ekmek|Türk|ekmek,balık,soğan,marul|F
+Kokoreç ev usulü|Türk|kokoreç,ekmek|F
+Tantuni|Türk|lavaş,et,domates,soğan|F
+Kumru|Türk|ekmek,sucuk,peynir,domates|F
+Ayvalık tostu|Türk|ekmek,sucuk,peynir,salça|F
+Kaşarlı tost|Türk|ekmek,peynir|F
+Sucuklu tost|Türk|ekmek,sucuk,peynir|F
+Club sandviç|Amerikan|ekmek,tavuk,marul,domates|F
+Cheeseburger|Amerikan|ekmek,kıyma,peynir|F
+Tavuk burger|Amerikan|ekmek,tavuk,marul|F
+Sebze burger|Dünya|ekmek,nohut,soğan|F
+Hot dog|Amerikan|ekmek,sosis,soğan|F
+Croque monsieur|Fransız|ekmek,peynir,salam,süt|F
+Quesadilla|Meksika|lavaş,peynir,biber|F
+Falafel dürüm|Lübnan|lavaş,nohut,marul,tahin|F
+Banh mi|Vietnam|ekmek,tavuk,havuç,salatalık|F
+Lavaş pizza|Dünya|lavaş,peynir,sucuk,domates|F
+Tavuk nugget|Amerikan|tavuk,ekmek,yumurta|F
+Baklava|Türk|yufka,ceviz,tereyağı,şeker|T
+Künefe|Türk|kadayıf,peynir,tereyağı,şeker|T
+Kazandibi|Türk|süt,şeker,nişasta|T
+Keşkül|Türk|süt,badem,şeker,nişasta|T
+Aşure|Türk|buğday,nohut,fasulye,şeker|T
+Revani|Türk|irmik,yumurta,şeker,yoğurt|T
+Şekerpare|Türk|un,irmik,tereyağı,şeker|T
+Tulumba|Türk|un,yumurta,şeker|T
+Lokma|Türk|un,maya,şeker|T
+Kemalpaşa tatlısı|Türk|kemalpaşa,şeker,kaymak|T
+Ayva tatlısı|Türk|ayva,şeker|T
+Güllaç|Türk|güllaç yaprağı,süt,şeker,ceviz|T
+Trileçe|Balkan|un,yumurta,süt,şeker|T
+Supangle|Türk|süt,kakao,şeker,un|T
+Profiterol|Fransız|un,yumurta,süt,kakao|T
+Islak kek|Türk|un,yumurta,kakao,şeker|T
+Havuçlu kek|Dünya|un,havuç,yumurta,şeker|T
+Elmalı kurabiye|Türk|un,elma,tereyağı,şeker|T
+Un kurabiyesi|Türk|un,tereyağı,şeker|T
+Mozaik pasta|Türk|bisküvi,kakao,süt,tereyağı|T
+Magnolia|Amerikan|süt,bisküvi,çilek,şeker|T
+Tiramisu|İtalyan|bisküvi,peynir,kahve,kakao|T
+Panna cotta|İtalyan|süt,krema,jelatin,şeker|T
+Cheesecake|Amerikan|peynir,bisküvi,yumurta,şeker|T
+Brownie|Amerikan|un,kakao,yumurta,tereyağı|T
+Cookie|Amerikan|un,tereyağı,çikolata,şeker|T
+Apple pie|Amerikan|un,elma,tereyağı,şeker|T
+Crème brûlée|Fransız|süt,yumurta,şeker|T
+Churros|İspanyol|un,yumurta,şeker|T
+Mochi|Japon|pirinç unu,şeker|T
+Fırın sütlaç|Türk|süt,pirinç,şeker,yumurta|T
+Elma tatlısı|Türk|elma,şeker,ceviz|T
+İncir tatlısı|Türk|incir,süt,ceviz|T`.split('\n').map((l) => l.split('|'));
+    const CAT_VALUES = {"C": [250, 60, 3, 2, 8, 1], "E": [250, 180, 13, 11, 8, 1.5], "S": [250, 90, 2.5, 5, 10, 3], "B": [250, 120, 6, 4, 16, 5], "P": [250, 170, 6, 5, 26, 1.5], "H": [150, 290, 9, 13, 35, 2], "K": [150, 180, 10, 13, 6, 1], "L": [180, 100, 2.5, 6, 9, 2.5], "D": [200, 170, 18, 8, 7, 0.5], "F": [220, 250, 13, 11, 26, 2], "T": [120, 300, 5, 11, 46, 1.5]};
+    const foldName = (n) => n.replace(/İ/g, 'i').toLowerCase().replace(/ı/g, 'i');
+    const RECIPE_CATS = new Map([["Menemen", "K"], ["Çılbır", "K"], ["Sucuklu yumurta", "K"], ["Ispanaklı yumurta", "K"], ["Mıhlama", "K"], ["Omlet", "K"], ["Yumurtalı ekmek", "K"], ["Yulaf lapası", "K"], ["Gece yulafı", "K"], ["Muzlu yulaf pankeki", "K"], ["Muzlu smoothie", "K"], ["Meyveli yoğurt kasesi", "K"], ["Shakshuka", "K"], ["Frittata", "K"], ["İspanyol omleti", "K"], ["Pankek", "K"], ["Krep", "K"], ["Tavuk sote", "E"], ["Karnıyarık", "E"], ["Patates oturtma", "E"], ["İzmir köfte", "E"], ["Patlıcan musakka", "E"], ["Kıymalı ıspanak", "E"], ["Kıymalı patates", "E"], ["Hasanpaşa köfte", "E"], ["Sulu köfte", "E"], ["Kadınbudu köfte", "E"], ["Fırında tavuk patates", "E"], ["Et sote", "E"], ["Tavuk köri", "E"], ["Teriyaki tavuk", "E"], ["Fajita", "E"], ["Somonlu sebze tabağı", "E"], ["Kabak mücveri", "S"], ["Ispanak yemeği", "S"], ["Taze fasulye", "S"], ["Türlü", "S"], ["Pırasa yemeği", "S"], ["Karnabahar yemeği", "S"], ["Zeytinyağlı kereviz", "S"], ["Bezelye yemeği", "S"], ["Bamya yemeği", "S"], ["Ratatouille", "S"], ["Patates püresi", "S"], ["Kuru fasulye", "B"], ["Nohut yemeği", "B"], ["Mercimek köftesi", "B"], ["Barbunya pilaki", "B"], ["Mercimek dal", "B"], ["Falafel", "B"], ["Humus", "B"], ["Kısır", "P"], ["Bulgur pilavı", "P"], ["Pirinç pilavı", "P"], ["Tavuklu pilav", "P"], ["Yoğurtlu makarna", "P"], ["Domates soslu makarna", "P"], ["Bolonez makarna", "P"], ["Kremalı mantarlı makarna", "P"], ["Mantarlı risotto", "P"], ["Sebzeli kızarmış pilav", "P"], ["Tavuklu noodle", "P"], ["Nohutlu pilav", "P"], ["Domatesli pilav", "P"], ["Şehriyeli bulgur pilavı", "P"], ["Fırın makarna", "P"], ["Pesto makarna", "P"], ["Mac and cheese", "P"], ["Cacık", "L"], ["Çoban salatası", "L"], ["Piyaz", "L"], ["Caprese salata", "L"], ["Guacamole", "L"], ["Tavuklu salata", "L"], ["Ton balıklı salata", "L"], ["Greek salad", "L"], ["Patlıcan salatası", "L"], ["Havuç tarator", "L"], ["Haydari", "L"], ["Şakşuka", "L"], ["Sezar salata", "L"], ["Tabbule", "L"], ["Gazpacho", "L"], ["Peynirli gözleme", "H"], ["Sigara böreği", "H"], ["Ispanaklı börek", "H"], ["Patatesli börek", "H"], ["Pişi", "H"], ["Margherita pizza", "H"], ["Bruschetta", "F"], ["Tavuklu quesadilla", "F"], ["Avokadolu tost", "F"], ["Hamburger", "F"], ["Sütlaç", "T"], ["Kabak tatlısı", "T"], ["İrmik helvası", "T"], ["Un helvası", "T"], ["Muhallebi", "T"], ["Muzlu dondurma", "T"], ["Mercimek çorbası", "C"], ["Ezogelin çorbası", "C"], ["Yayla çorbası", "C"], ["Domates çorbası", "C"], ["Tarhana çorbası", "C"], ["Şehriye çorbası", "C"], ["Tavuk suyu çorba", "C"], ["Brokoli çorbası", "C"], ["Mantar çorbası", "C"], ["Balkabağı çorbası", "C"], ["Patates çorbası", "C"], ["Havuç çorbası", "C"], ["Soğan çorbası", "C"]].concat(MORE_RECIPES.map((r) => [r[0], r[3]])).map(([n, c]) => [foldName(n), c]));
     function dishItem(part) {
       const basic = Object.entries(TR_BASIC).filter(([n]) => part.name === n || part.name.endsWith(` ${n}`)).sort((a, b) => b[0].length - a[0].length)[0];
-      const hit = basic || Object.entries(TR_DISHES).filter(([n]) => part.name.includes(n)).sort((a, b) => b[0].length - a[0].length)[0];
+      // Sıra: hazır yiyecek, adı birebir Türk yemeği, birebir tarif adı, içinde geçen yemek adı, tür tahmini
+      const cat = !basic && !TR_DISHES[part.name] && RECIPE_CATS.get(foldName(part.name));
+      const hit = basic || (cat ? [part.name, CAT_VALUES[cat]] : null) || Object.entries(TR_DISHES).filter(([n]) => part.name.includes(n)).sort((a, b) => b[0].length - a[0].length)[0];
       const type = hit ? null : TR_TYPES.find(([re]) => new RegExp(`(^| )(${re})($| )`).test(part.name));
       if (!hit && !type) return null;
       const [piece, ...v] = hit ? hit[1] : type.slice(1);
@@ -1969,7 +2294,7 @@
       // "2 yumurtalı omlet": sayı porsiyonu değil yumurta adedini belirtir
       const eggs = /yumurtalı/.test(part.raw) && num;
       const grams = hasUnit ? part.grams : eggs ? qty * 60 : qty * piece;
-      const item = { name: type ? `${part.name} (tahmini)` : part.name, serving_size_g: round1(grams) };
+      const item = { name: type || cat ? `${part.name} (tahmini)` : part.name, serving_size_g: round1(grams) };
       for (const k of Object.keys(USDA_IDS)) item[k] = 0;
       ['calories','protein_g','fat_total_g','carbohydrates_total_g','fiber_g'].forEach((k, i) => { item[k] = round1(v[i] * grams / 100); });
       return item;
@@ -2025,7 +2350,9 @@
 
     function demoFromTurkish(text) {
       const parts = parseMeal(text);
-      const result = simulateDemoResponse(parts.map((p) => `${p.grams}g ${p.query || p.name}`).join(', '));
+      const rest = parts.filter((p) => !dishItem(p));
+      const result = simulateDemoResponse(rest.map((p) => `${p.grams}g ${p.query || p.name}`).join(', '));
+      result.items = parts.map(dishItem).filter(Boolean).concat(result.items);
       result.items.forEach((i) => { i.name = trName(i.name); });
       return result;
     }
@@ -3830,7 +4157,8 @@ Tavuk köri|Hint|tavuk,soğan,süt,köri
 Mercimek dal|Hint|mercimek,soğan,domates
 Teriyaki tavuk|Japon|tavuk,pirinç,soya sosu
 Fajita|Meksika|tavuk,biber,soğan,lavaş
-Muzlu dondurma|Dünya|muz,kakao`.split('\n').map((l) => { const [name, kitchen, ing] = l.split('|'); return { name, kitchen, ing: ing.split(',') }; });
+Muzlu dondurma|Dünya|muz,kakao`.split('\n').map((l) => { const [name, kitchen, ing] = l.split('|'); return { name, kitchen, ing: ing.split(',') }; })
+        .concat(MORE_RECIPES.map(([name, kitchen, ing]) => ({ name, kitchen, ing: ing.split(',') })));
       const SAME = { 'kaşar': 'peynir', 'beyaz peynir': 'peynir', 'yoğurdu': 'yoğurt', 'tavuk göğsü': 'tavuk', 'domates salçası': 'salça', 'köftelik bulgur': 'bulgur', 'yeşil mercimek': 'mercimek', 'kırmızı mercimek': 'mercimek', 'spagetti': 'makarna', 'kuru fasulye': 'fasulye', 'dana eti': 'et', 'kuşbaşı': 'et', 'irmik unu': 'irmik', 'domates salçası': 'salça', 'kabak balkabağı': 'balkabağı' };
       document.getElementById('frForm').addEventListener('submit', () => {
         const box = document.getElementById('frDishes');
