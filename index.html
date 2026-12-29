@@ -1750,7 +1750,7 @@
       'yemek kaşığı': 14, 'tatlı kaşığı': 10, 'çay kaşığı': 5, 'tbsp': 14, 'tsp': 5, 'adet': 0, 'tane': 0, 'dilim': 0, 'slices': 0, 'slice': 0 };
 
     function parseMeal(text) {
-      return text.replace(/İ/g, 'i').toLowerCase().replace(/lentil soup/g, 'mercimek çorbası').replace(/(\d),(\d)/g, '$1.$2')
+      return text.replace(/İ/g, 'i').toLowerCase().replace(/lentil soup/g, 'mercimek çorbası').replace(/fish and chips/g, 'fish chips').replace(/(nescafe )?3\s*[üu] 1 arada/g, 'hazır kahve').replace(/yarım ekmek (kokoreç|döner|köfte)/g, '$1 ekmek').replace(/(\d),(\d)/g, '$1.$2')
         .split(/,|\+|\n|\s(?:ve|and)\s/).map((p) => p.trim()).filter(Boolean)
         .map((raw) => {
           let rest = ` ${raw.replace(/(\d)(\p{L})/gu, '$1 $2')} `;
@@ -1800,6 +1800,148 @@
       'çiğ köfte': [150,190,5,4,35,6], 'gözleme': [200,250,9,9,33,2], 'poğaça': [80,350,8,17,42,2], 'baklava': [40,430,6,23,50,2],
       'sütlaç': [200,130,3.5,3,23,0.2], 'künefe': [150,330,7,16,40,1],
     };
+    // Temel kahvaltı ve atıştırmalıklar (yaklaşık). Yalnızca adın SONUNDA geçerse eşleşir ("tost ekmeği" tost sayılmaz)
+    const TR_BASIC = {
+      'omlet': [120,154,11,12,1,0], 'omelet': [120,154,11,12,1,0], 'omelette': [120,154,11,12,1,0],
+      'sahanda yumurta': [50,196,14,15,1,0], 'çırpılmış yumurta': [120,149,10,11,2,0],
+      'tost': [120,300,13,14,31,2], 'sandviç': [180,250,11,9,30,2], 'dürüm': [250,220,11,9,24,2],
+      'krep': [60,227,6,10,28,1], 'pankek': [40,227,6,10,28,1], 'waffle': [75,290,8,14,33,1.5],
+      'patates kızartması': [120,312,3.4,15,41,3.8], 'kumpir': [400,150,4,6,20,2],
+      'simit': [100,310,10,6,54,3],
+      'açma': [90,360,8,15,48,2],
+      'boyoz': [80,380,7,20,43,2],
+      'kruvasan': [60,406,8,21,46,2.6],
+      'sigara böreği': [30,320,9,18,30,1.5],
+      'su böreği': [150,260,9,13,27,1],
+      'kol böreği': [150,290,8,15,31,1.5],
+      'pişi': [60,340,7,16,42,1.5],
+      'menemenli tost': [150,220,10,11,20,2],
+      'ayvalık tostu': [250,270,11,13,27,2],
+      'karışık tost': [150,290,14,14,28,2],
+      'sucuklu tost': [140,330,14,18,28,2],
+      'yumurtalı ekmek': [60,250,9,11,29,1.5],
+      'mısır gevreği': [40,375,7,2,84,4],
+      'granola': [50,450,10,18,62,7],
+      'müsli': [50,370,10,6,66,8],
+      'yulaf lapası': [250,70,2.5,1.5,12,1.7],
+      'reçel': [20,250,0.4,0.1,65,1],
+      'pekmez': [20,290,1,0,72,0],
+      'tahin': [15,595,17,54,21,9],
+      'tahin pekmez': [30,440,9,27,46,4],
+      'fındık kreması': [20,540,6,31,57,3],
+      'kaymak': [25,580,2,60,3,0],
+      'krem peynir': [25,340,6,34,4,0],
+      'lor peyniri': [60,100,11,4,3,0],
+      'labne': [30,250,6,23,4,0],
+      'salam': [20,300,14,26,2,0],
+      'pastırma': [20,250,30,14,1,0],
+      'kavurma': [100,300,24,23,0,0],
+      'hamburger': [200,250,13,11,26,1.5],
+      'cheeseburger': [210,270,14,13,25,1.5],
+      'tavuk burger': [200,240,12,10,26,1.5],
+      'sosisli': [130,290,10,16,26,1],
+      'pizza': [107,270,11,10,33,2],
+      'tavuk döner': [150,190,22,10,3,0],
+      'et döner': [150,250,20,18,2,0],
+      'tavuk dürüm': [280,200,12,7,23,2],
+      'et dürüm': [280,230,12,10,23,2],
+      'tavuk döner dürüm': [280,200,12,7,23,2],
+      'çiğ köfte dürüm': [220,200,6,4,36,5],
+      'köfte ekmek': [250,240,13,9,27,2],
+      'balık ekmek': [250,210,12,7,25,2],
+      'kokoreç': [150,290,18,22,6,0],
+      'kokoreç ekmek': [250,280,13,13,28,2],
+      'döner ekmek': [250,230,13,9,24,2],
+      'midye dolma': [30,180,6,5,27,1],
+      'tantuni': [200,220,13,9,22,2],
+      'kumru': [220,290,12,14,29,2],
+      'ıslak hamburger': [100,270,10,11,33,2],
+      'nugget': [20,296,15,20,14,1],
+      'tavuk kanat': [40,266,23,19,0,0],
+      'çıtır tavuk': [150,290,19,17,15,1],
+      'soğan halkası': [100,330,4,18,38,2],
+      'fish chips': [300,230,10,12,22,2],
+      'noodle': [250,140,4,5,20,1],
+      'suşi': [30,150,6,1,30,1],
+      'lazanya': [250,160,9,8,13,1.5],
+      'spagetti bolonez': [300,150,7,5,19,2],
+      'fettuccine alfredo': [300,190,6,9,21,1],
+      'sezar salata': [250,130,8,9,5,1.5],
+      'ton balıklı salata': [250,110,11,6,4,1.5],
+      'tavuklu salata': [250,110,12,5,4,1.5],
+      'çoban salatası': [200,70,1.2,5,5,1.5],
+      'cips': [50,536,7,34,53,4],
+      'patlamış mısır': [40,450,9,20,58,10],
+      'kraker': [30,470,9,20,63,3],
+      'çubuk kraker': [30,390,10,4,79,3],
+      'bisküvi': [30,460,7,17,70,2],
+      'çikolatalı bisküvi': [30,490,6,23,65,3],
+      'gofret': [40,520,6,28,62,2],
+      'çikolatalı gofret': [40,530,6,29,61,2],
+      'bitter çikolata': [20,550,7,38,45,10],
+      'sütlü çikolata': [25,535,8,30,59,3],
+      'protein bar': [60,370,32,12,35,8],
+      'enerji barı': [40,400,8,13,65,6],
+      'kuru üzüm': [30,299,3,0.5,79,4],
+      'kuru kayısı': [30,241,3.4,0.5,63,7],
+      'hurma': [24,282,2.5,0.4,75,8],
+      'kuru incir': [25,249,3.3,0.9,64,10],
+      'leblebi': [30,370,20,6,60,15],
+      'ay çekirdeği': [30,580,21,51,20,9],
+      'kabak çekirdeği': [30,560,30,49,11,6],
+      'antep fıstığı': [30,560,20,45,28,10],
+      'kaju': [30,553,18,44,30,3],
+      'karışık kuruyemiş': [30,600,18,52,22,8],
+      'kek': [70,390,5,18,52,1],
+      'ıslak kek': [100,370,5,17,50,2],
+      'kurabiye': [25,480,6,23,63,2],
+      'un kurabiyesi': [25,520,6,29,59,1],
+      'brownie': [70,420,5,21,53,2],
+      'cheesecake': [125,320,6,22,26,0.5],
+      'tiramisu': [120,290,5,17,30,0.5],
+      'yaş pasta': [120,300,4,15,38,1],
+      'donut': [60,420,5,23,49,2],
+      'profiterol': [150,290,5,18,28,1],
+      'magnolia': [150,220,4,11,27,0.5],
+      'waffle çikolatalı': [200,340,6,16,44,2],
+      'dondurma': [65,207,3.5,11,24,0.7],
+      'lokum': [15,360,0.5,0.5,89,0],
+      'tulumba': [30,350,3,14,53,1],
+      'kadayıf': [120,350,6,17,45,1],
+      'revani': [120,310,4,9,53,1],
+      'trileçe': [150,240,6,9,33,0],
+      'muhallebi': [200,120,3,3,20,0],
+      'puding': [150,120,3,3,21,1],
+      'ayran': [200,37,1.7,2,3,0],
+      'kefir': [200,60,3.3,3,5,0],
+      'kola': [330,42,0,0,10.6,0],
+      'diyet kola': [330,1,0,0,0,0],
+      'zero kola': [330,1,0,0,0,0],
+      'gazoz': [250,40,0,0,10,0],
+      'soda': [200,0,0,0,0,0],
+      'maden suyu': [200,0,0,0,0,0],
+      'meyve suyu': [200,46,0.3,0.1,11,0.2],
+      'portakal suyu': [200,45,0.7,0.2,10.4,0.2],
+      'limonata': [250,45,0.1,0,11,0],
+      'ice tea': [330,30,0,0,7.5,0],
+      'soğuk çay': [330,30,0,0,7.5,0],
+      'enerji içeceği': [250,45,0,0,11,0],
+      'türk kahvesi': [70,5,0.3,0.2,0.7,0],
+      'filtre kahve': [240,2,0.3,0,0,0],
+      'americano': [300,3,0.2,0,0.5,0],
+      'latte': [300,56,3,3,5,0],
+      'cappuccino': [250,45,2.5,2.3,4,0],
+      'mocha': [300,90,3,3,13,0.5],
+      'frappe': [350,80,2,2,14,0],
+      'hazır kahve': [200,40,0.3,1.3,6.5,0],
+      'sıcak çikolata': [250,85,3,2.5,13,1],
+      'salep': [200,90,2.5,2,16,0],
+      'boza': [200,100,1,0.2,23,0.5],
+      'şalgam': [250,10,0.5,0,2,0.3],
+      'milkshake': [350,120,3.5,4,18,0],
+      'smoothie': [300,60,1.5,0.5,13,1.5],
+      'protein shake': [300,60,9,1,4,0],
+    };
     // Tek tek değeri olmayan yemekler için TÜR TAHMİNİ: [kalıp, porsiyon g, 100 g: kcal, protein, yağ, karbonhidrat, lif]
     const TR_TYPES = [
       ['tatlı|helva|baklava|kadayıf|revani|lokma|şöbiyet|güllaç|aşure|keşkül|kazandibi|supangle|zerde|paluze|höşmerim|cezerye|pişmaniye|hasude|kavut|orcik|nevzine|şekerpare|kalburabastı|dilber dudağı|bülbül yuvası|saray sarması|pepeçura', 120, 300,4,11,47,1.5],
@@ -1815,7 +1957,8 @@
       ['yemeği|yahni(si)?|güveç|türlü|musakka|sote|kapama|oturtma|mücver(i)?|borani(si)?|kalye|tirit|tava(sı)?|mıhlama|kuymak|çılbır|sucuklu yumurta|pastırmalı yumurta|kıymalı yumurta', 250, 130,7,7,10,2.5],
     ];
     function dishItem(part) {
-      const hit = Object.entries(TR_DISHES).filter(([n]) => part.name.includes(n)).sort((a, b) => b[0].length - a[0].length)[0];
+      const basic = Object.entries(TR_BASIC).filter(([n]) => part.name === n || part.name.endsWith(` ${n}`)).sort((a, b) => b[0].length - a[0].length)[0];
+      const hit = basic || Object.entries(TR_DISHES).filter(([n]) => part.name.includes(n)).sort((a, b) => b[0].length - a[0].length)[0];
       const type = hit ? null : TR_TYPES.find(([re]) => new RegExp(`(^| )(${re})($| )`).test(part.name));
       if (!hit && !type) return null;
       const [piece, ...v] = hit ? hit[1] : type.slice(1);
@@ -1823,7 +1966,9 @@
       const hasUnit = /\d\s*(kg|g|gr|gram)(?![a-zçğıöşü])/.test(part.raw);
       const num = part.raw.match(/\d+([.,]\d+)?/);
       const qty = num ? parseFloat(num[0].replace(',', '.')) : part.raw.includes('yarım') ? 0.5 : ({ iki: 2, 'üç': 3, 'dört': 4, 'beş': 5 })[part.raw.split(' ')[0]] || 1;
-      const grams = hasUnit ? part.grams : qty * piece;
+      // "2 yumurtalı omlet": sayı porsiyonu değil yumurta adedini belirtir
+      const eggs = /yumurtalı/.test(part.raw) && num;
+      const grams = hasUnit ? part.grams : eggs ? qty * 60 : qty * piece;
       const item = { name: type ? `${part.name} (tahmini)` : part.name, serving_size_g: round1(grams) };
       for (const k of Object.keys(USDA_IDS)) item[k] = 0;
       ['calories','protein_g','fat_total_g','carbohydrates_total_g','fiber_g'].forEach((k, i) => { item[k] = round1(v[i] * grams / 100); });
@@ -3546,8 +3691,15 @@
           const cup = CUPS.find(([u]) => u === unit);
           if (cup) grams = qty * cup[1] * (d ? d[1] : 1);
           else if (unit) grams = qty * (unit === 'kg' ? 1000 : unit === 'ml' && d ? d[1] : 1);
+          // Hazır yiyecekler (simit, kola, tost...) porsiyonla ölçülür; kalıp eşleşmelerinden önce gelir
+          const ready = Object.entries({ ...TR_DISHES, ...TR_BASIC }).filter(([n]) => name === n || name.endsWith(` ${n}`)).sort((a, b) => b[0].length - a[0].length)[0];
           let text;
-          if (!d && !piece) text = `${name || raw}: bu besinin ölçüsü listemde yok.`;
+          if (ready) {
+            const g = ready[1][0];
+            text = grams === null ? `${name}: ${qty || 1} porsiyon/adet ≈ ${Math.round((qty || 1) * g)} g`
+              : `${name}: ${Math.round(grams)} g, yaklaşık ${half(grams / g)} porsiyon/adet`;
+          }
+          else if (!d && !piece) text = `${name || raw}: bu besinin ölçüsü listemde yok.`;
           else if (grams === null) {
             text = piece ? `${name}: ${qty || 1} ${piece[2]} ≈ ${Math.round((qty || 1) * piece[1])} g`
               : `${name}: ${CUPS.map(([u, ml]) => `1 ${u} ≈ ${Math.round(ml * d[1])} g`).join(' · ')}`;
